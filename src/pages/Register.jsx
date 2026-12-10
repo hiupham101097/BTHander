@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import FormField from "../components/ui/FormField.jsx";
+import PasswordField from "../components/ui/PasswordField.jsx";
 import BrandLogo from "../components/ui/BrandLogo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -9,7 +11,6 @@ export default function Register() {
   const navigate = useNavigate();
   const { setSession } = useAuth();
   const [form, setForm] = useState(initialForm);
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const update = (field) => (event) => setForm({ ...form, [field]: event.target.value });
@@ -32,13 +33,12 @@ export default function Register() {
     <h1>Đăng ký người dùng</h1>
     <p className="auth-subtitle">Tạo tài khoản người dùng để bắt đầu sử dụng.</p>
     <form onSubmit={submit} className="auth-form">
-      <label>Họ và tên<input required autoComplete="name" value={form.name} onChange={update("name")} placeholder="Lê Minh Anh" /></label>
-      <label>Email<input required type="email" autoComplete="email" value={form.email} onChange={update("email")} placeholder="ban@example.com" /></label>
-      <label>Mật khẩu<div className="password-field"><input required minLength="10" type={showPassword ? "text" : "password"} autoComplete="new-password" value={form.password} onChange={update("password")} placeholder="••••••••••" /><button className="password-toggle" type="button" onClick={() => setShowPassword((value) => !value)}>{showPassword ? "Ẩn" : "Hiện"}</button></div></label>
-      <label>Xác nhận mật khẩu<input required minLength="10" type={showPassword ? "text" : "password"} autoComplete="new-password" value={form.confirmPassword} onChange={update("confirmPassword")} placeholder="••••••••••" /></label>
-      <small>Mật khẩu cần tối thiểu 10 ký tự.</small>
-      {error && <p className="form-message form-error">{error}</p>}
-      <button className="btn-primary" disabled={submitting}>{submitting ? "Đang xử lý..." : "Đăng ký"}</button>
+      <FormField label="Họ và tên" name="name" autoComplete="name" value={form.name} onChange={update("name")} required />
+      <FormField label="Email" type="email" name="email" autoComplete="email" value={form.email} onChange={update("email")} required />
+      <PasswordField label="Mật khẩu" name="password" minLength={10} autoComplete="new-password" value={form.password} onChange={update("password")} hint="Mật khẩu cần tối thiểu 10 ký tự." required />
+      <PasswordField label="Xác nhận mật khẩu" name="confirm-password" minLength={10} autoComplete="new-password" value={form.confirmPassword} onChange={update("confirmPassword")} required />
+      {error && <p className="auth-error" role="alert">{error}</p>}
+      <button type="submit" className="btn-primary" disabled={submitting}>{submitting ? "Đang xử lý..." : "Đăng ký"}</button>
     </form>
     <p className="auth-switch">Đã có tài khoản? <Link className="auth-link" to="/login">Đăng nhập</Link></p>
   </section></main>;

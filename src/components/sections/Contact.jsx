@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { ArrowRight, Check, ChevronRight, ShieldCheck, Clock, Lock } from "lucide-react";
+import FormField from "../ui/FormField.jsx";
 import { CONTACT_DOMAINS } from "../../constants/contact.js";
 import { apiRequest } from "../../lib/api.js";
 
@@ -15,6 +16,8 @@ export default function Contact() {
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
   const selectedDomain = domainChoice?.key === key ? domainChoice.value : preselected || domainChoice?.value || "";
+
+  const update = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }));
 
   const submit = async (event) => {
     event.preventDefault();
@@ -64,78 +67,33 @@ export default function Contact() {
         <div className="contact-terminal-container">
           <form onSubmit={submit} className="contact-form-spacious" aria-label="Gửi yêu cầu hợp tác">
             <fieldset className="contact-fields" disabled={status === "sending"}>
-              <div className="input-group">
-                <label htmlFor="contact-domain">Lĩnh vực hợp tác</label>
-                <select id="contact-domain" value={selectedDomain} onChange={(event) => setDomainChoice({ key, value: event.target.value })}>
-                  <option value="">Chưa xác định</option>
-                  {Object.entries(CONTACT_DOMAINS).map(([id, domain]) => <option value={id} key={id}>{domain}</option>)}
-                </select>
-              </div>
+              <FormField as="select" id="contact-domain" label="Lĩnh vực hợp tác" value={selectedDomain} onChange={(event) => setDomainChoice({ key, value: event.target.value })}>
+                <option value="">Chưa xác định</option>
+                {Object.entries(CONTACT_DOMAINS).map(([id, domain]) => <option value={id} key={id}>{domain}</option>)}
+              </FormField>
 
               <div className="form-fields-grid">
-                <div className="input-group">
-                  <label htmlFor="contact-name">Họ và tên *</label>
-                  <input
-                    id="contact-name"
-                    autoComplete="name"
-                    required
-                    type="text"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="Nguyễn Văn A"
-                  />
-                </div>
-                <div className="input-group">
-                  <label htmlFor="contact-email">Email trao đổi *</label>
-                  <input
-                    id="contact-email"
-                    autoComplete="email"
-                    required
-                    type="email"
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    placeholder="nguyenvana@gmail.com"
-                  />
-                </div>
+                <FormField id="contact-name" label="Họ và tên" name="name" autoComplete="name" value={form.name} onChange={update("name")} required />
+                <FormField id="contact-email" label="Email trao đổi" name="email" type="email" autoComplete="email" value={form.email} onChange={update("email")} required />
               </div>
 
-              <div className="input-group">
-                <label htmlFor="contact-message">Mô tả bài toán hoặc yêu cầu kỹ thuật *</label>
-                <textarea
-                  id="contact-message"
-                  required
-                  rows={4}
-                  value={form.message}
-                  onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  placeholder="Mục tiêu của dự án, tính năng cốt lõi hoặc tài liệu bản vẽ cần triển khai..."
-                />
-              </div>
+              <FormField
+                as="textarea"
+                id="contact-message"
+                label="Mô tả yêu cầu"
+                name="message"
+                hint="Nêu mục tiêu, vài tính năng cần có hoặc mốc thời gian mong muốn."
+                rows={4}
+                value={form.message}
+                onChange={update("message")}
+                required
+              />
 
               <details className="contact-optional">
                 <summary>Thêm số điện thoại hoặc tên công ty <span>(tùy chọn)</span></summary>
                 <div className="form-fields-grid">
-                  <div className="input-group">
-                    <label htmlFor="contact-phone">Số điện thoại / Zalo</label>
-                    <input
-                      id="contact-phone"
-                      autoComplete="tel"
-                      type="tel"
-                      value={form.phone}
-                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                      placeholder="0912 345 678"
-                    />
-                  </div>
-                  <div className="input-group">
-                    <label htmlFor="contact-company">Đơn vị / Doanh nghiệp</label>
-                    <input
-                      id="contact-company"
-                      autoComplete="organization"
-                      type="text"
-                      value={form.company}
-                      onChange={(e) => setForm({ ...form, company: e.target.value })}
-                      placeholder="Tên công ty hoặc dự án cá nhân"
-                    />
-                  </div>
+                  <FormField id="contact-phone" label="Số điện thoại / Zalo" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={update("phone")} />
+                  <FormField id="contact-company" label="Đơn vị / Doanh nghiệp" name="organization" autoComplete="organization" value={form.company} onChange={update("company")} />
                 </div>
               </details>
             </fieldset>

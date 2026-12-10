@@ -64,16 +64,17 @@ export default function Hero({ playing, toggleMotion }) {
               />
               <div className="hero-stage-scan" aria-hidden="true" />
             </div>
-            <button
-              type="button"
-              className="hero-motion-toggle"
-              aria-label={playing ? "Tạm dừng chuyển động của nền và ảnh" : "Phát chuyển động của nền và ảnh"}
-              onClick={toggleMotion}
-            >
-              {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-              {playing ? "Tạm dừng" : "Phát hiệu ứng"}
-            </button>
-            <figcaption>Minh họa mô phỏng và chế tạo cơ khí</figcaption>
+            <div className="hero-visual-actions">
+              <button
+                type="button"
+                className="hero-motion-toggle"
+                aria-label={playing ? "Tạm dừng chuyển động của nền và ảnh" : "Phát chuyển động của nền và ảnh"}
+                onClick={toggleMotion}
+              >
+                {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+                {playing ? "Dừng hiệu ứng" : "Phát hiệu ứng"}
+              </button>
+            </div>
           </figure>
         </div>
 

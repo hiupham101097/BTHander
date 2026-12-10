@@ -21,10 +21,6 @@ function ServiceCard({ p, i }) {
       >
         <div className="service-visual-box">
           <ResponsiveImage src={serviceVisuals[i]} alt={`Minh họa ${p.name}`} />
-          <div className="service-visual-overlay" />
-          <div className="prod-icon-box">
-            <p.icon size={22} />
-          </div>
         </div>
 
         <div className="service-card-content">

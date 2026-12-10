@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, CheckCircle, Eye, EyeOff, KeyRound, Mail, RefreshCw, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle, KeyRound, Mail, RefreshCw, ShieldCheck } from "lucide-react";
+import FormField from "../components/ui/FormField.jsx";
+import PasswordField from "../components/ui/PasswordField.jsx";
 import BrandLogo from "../components/ui/BrandLogo.jsx";
 
 /* ============================================================
@@ -66,19 +68,9 @@ function StepEmail({ onNext }) {
         Nhập địa chỉ email đã đăng ký. Chúng tôi sẽ gửi mã OTP 6 số để xác nhận danh tính.
       </p>
       <form onSubmit={submit} className="auth-form">
-        <label>
-          Email
-          <input
-            required
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="ban@example.com"
-          />
-        </label>
-        {error && <p className="form-message form-error">{error}</p>}
-        <button className="btn-primary" disabled={loading}>
+        <FormField label="Email" type="email" name="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        {error && <p className="auth-error" role="alert">{error}</p>}
+        <button type="submit" className="btn-primary" disabled={loading}>
           {loading ? "Đang gửi…" : "Gửi mã OTP"}
         </button>
       </form>
@@ -90,20 +82,17 @@ function StepEmail({ onNext }) {
    STEP 2 – Enter OTP
    ============================================================ */
 function StepOtp({ email, devOtp, onNext }) {
-  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [countdown, setCountdown] = useState(60);
-  const inputRefs = useRef([]);
+  const codeInput = useRef(null);
 
   useEffect(() => {
-    inputRefs.current[0]?.focus();
-    /* DEV: pre-fill if otp returned from server */
-    if (devOtp) {
-      setOtp(devOtp.split("").slice(0, 6).concat(Array(6).fill("")).slice(0, 6));
-    }
+    codeInput.current?.focus();
+    if (devOtp) setOtp(String(devOtp).replace(/\D/g, "").slice(0, 6));
   }, [devOtp]);
 
   /* Countdown for resend */
@@ -113,48 +102,24 @@ function StepOtp({ email, devOtp, onNext }) {
     return () => clearTimeout(t);
   }, [countdown]);
 
-  const handleKey = (idx, e) => {
-    if (e.key === "Backspace" && !otp[idx] && idx > 0) {
-      inputRefs.current[idx - 1]?.focus();
-    }
-  };
-
-  const handleChange = (idx, val) => {
-    const digit = val.replace(/\D/, "").slice(-1);
-    const next = [...otp];
-    next[idx] = digit;
-    setOtp(next);
-    if (digit && idx < 5) inputRefs.current[idx + 1]?.focus();
-  };
-
-  const handlePaste = (e) => {
-    const text = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-    if (text.length === 6) {
-      setOtp(text.split(""));
-      inputRefs.current[5]?.focus();
-    }
-    e.preventDefault();
-  };
-
   const submit = async (e) => {
     e.preventDefault();
-    const code = otp.join("");
-    if (code.length < 6) { setError("Vui lòng nhập đủ 6 chữ số"); return; }
+    if (!/^\d{6}$/.test(otp)) { setError("Vui lòng nhập đủ 6 chữ số"); return; }
     setError("");
     setLoading(true);
     try {
       const res = await fetch("/api/auth/verify-otp", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, otp: code }),
+        body: JSON.stringify({ email, otp }),
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error || "Mã OTP không đúng");
       onNext(body.resetToken);
     } catch (err) {
       setError(err.message);
-      setOtp(["", "", "", "", "", ""]);
-      setTimeout(() => inputRefs.current[0]?.focus(), 50);
+      setOtp("");
+      codeInput.current?.focus();
     } finally {
       setLoading(false);
     }
@@ -172,6 +137,8 @@ function StepOtp({ email, devOtp, onNext }) {
       });
       const body = await res.json();
       if (!res.ok) throw new Error(body.error || "Không thể gửi lại OTP");
+      setOtp(body.otp ? String(body.otp).replace(/\D/g, "").slice(0, 6) : "");
+      codeInput.current?.focus();
       setSuccess("Đã gửi lại mã OTP mới!");
       setCountdown(60);
       setTimeout(() => setSuccess(""), 3000);
@@ -193,28 +160,23 @@ function StepOtp({ email, devOtp, onNext }) {
         Mã có hiệu lực trong <strong>10 phút</strong>.
       </p>
       <form onSubmit={submit} className="auth-form">
-        <div className="otp-boxes" onPaste={handlePaste}>
-          {otp.map((digit, idx) => (
-            <input
-              key={idx}
-              ref={(el) => (inputRefs.current[idx] = el)}
-              className="otp-box"
-              type="text"
-              aria-label={`Chữ số OTP ${idx + 1}`}
-              inputMode="numeric"
-              maxLength={1}
-              value={digit}
-              onChange={(e) => handleChange(idx, e.target.value)}
-              onKeyDown={(e) => handleKey(idx, e)}
-              autoComplete="one-time-code"
-            />
-          ))}
-        </div>
+        <FormField
+          label="Mã xác nhận"
+          name="otp"
+          inputRef={codeInput}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]{6}"
+          title="Nhập đủ 6 chữ số"
+          required
+          value={otp}
+          onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
+        />
 
-        {error && <p className="form-message form-error">{error}</p>}
+        {error && <p className="auth-error" role="alert">{error}</p>}
         {success && <p className="form-message form-success">{success}</p>}
 
-        <button className="btn-primary" disabled={loading}>
+        <button type="submit" className="btn-primary" disabled={loading}>
           {loading ? "Đang xác nhận…" : "Xác nhận OTP"}
         </button>
       </form>
@@ -239,8 +201,6 @@ function StepOtp({ email, devOtp, onNext }) {
 function StepNewPassword({ email, resetToken, onDone }) {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [showPass, setShowPass] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -290,21 +250,7 @@ function StepNewPassword({ email, resetToken, onDone }) {
         Tối thiểu 10 ký tự.
       </p>
       <form onSubmit={submit} className="auth-form">
-        <label>
-          Mật khẩu mới
-          <div className="password-field">
-            <input
-              required
-              type={showPass ? "text" : "password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Tối thiểu 10 ký tự"
-              autoComplete="new-password"
-            />
-            <button type="button" className="password-toggle" aria-label={showPass ? "Ẩn mật khẩu mới" : "Hiện mật khẩu mới"} onClick={() => setShowPass((v) => !v)}>
-              {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
-            </button>
-          </div>
+        <PasswordField label="Mật khẩu mới" name="password" minLength={10} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
           {/* Strength bar */}
           {password && (
             <div className="fp-strength">
@@ -322,32 +268,12 @@ function StepNewPassword({ email, resetToken, onDone }) {
               </span>
             </div>
           )}
-        </label>
 
-        <label>
-          Xác nhận mật khẩu
-          <div className="password-field">
-            <input
-              required
-              type={showConfirm ? "text" : "password"}
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              placeholder="Nhập lại mật khẩu"
-              autoComplete="new-password"
-            />
-            <button type="button" className="password-toggle" aria-label={showConfirm ? "Ẩn mật khẩu xác nhận" : "Hiện mật khẩu xác nhận"} onClick={() => setShowConfirm((v) => !v)}>
-              {showConfirm ? <EyeOff size={15} /> : <Eye size={15} />}
-            </button>
-          </div>
-          {confirm && password !== confirm && (
-            <span style={{ color: "#ef4444", fontSize: 12, marginTop: 4, display: "block" }}>
-              Mật khẩu không khớp
-            </span>
-          )}
-        </label>
+        <PasswordField label="Xác nhận mật khẩu" name="confirm-password" minLength={10} autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} required />
+        {confirm && password !== confirm && <p className="auth-error" role="status">Mật khẩu không khớp.</p>}
 
-        {error && <p className="form-message form-error">{error}</p>}
-        <button className="btn-primary" disabled={loading}>
+        {error && <p className="auth-error" role="alert">{error}</p>}
+        <button type="submit" className="btn-primary" disabled={loading}>
           {loading ? "Đang lưu…" : "Đặt lại mật khẩu"}
         </button>
       </form>

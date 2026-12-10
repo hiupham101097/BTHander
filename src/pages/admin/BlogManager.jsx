@@ -1,3 +1,4 @@
+import FormField from "../../components/ui/FormField.jsx";
 import ImageUpload from "../../components/ui/ImageUpload.jsx";
 import React, { useEffect, useState, useMemo } from "react";
 import {
@@ -199,37 +200,17 @@ export default function BlogManager() {
         {error && <p className="form-error" style={{ marginBottom: 16 }}>{error}</p>}
 
         <div className="admin-form-grid">
-          <label className="admin-form-full">
-            <span>Tiêu đề bài viết <span className="required-star">*</span></span>
-            <input
-              required
-              value={form.title}
-              onChange={update("title")}
-              placeholder="Nhập tiêu đề ấn tượng và rõ ràng…"
-              style={{ fontSize: 15, fontWeight: 600 }}
-            />
-          </label>
+          <FormField className="admin-form-full" label="Tiêu đề bài viết" required value={form.title} onChange={update("title")} />
 
-          <label className="admin-form-full">
-            <span>Tóm tắt bài viết (Excerpt)</span>
-            <textarea
-              rows={2}
-              value={form.excerpt}
-              onChange={update("excerpt")}
-              placeholder="Tóm tắt ngắn gọn nội dung hiển thị trong danh sách…"
-            />
-          </label>
+          <FormField as="textarea" className="admin-form-full" label="Tóm tắt bài viết" rows={3} value={form.excerpt} onChange={update("excerpt")} />
 
           <div className="admin-form-full block-image-fields">
             <ImageUpload
               label="Tải ảnh bìa"
+              urlLabel="Liên kết ảnh bìa"
               value={form.thumbnail}
               onChange={(thumbnail) => setForm((current) => ({ ...current, thumbnail }))}
             />
-            <label>
-              Liên kết ảnh bìa
-              <input type="text" value={form.thumbnail || ""} onChange={update("thumbnail")} />
-            </label>
           </div>
 
           <label>

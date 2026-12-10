@@ -141,16 +141,8 @@ function TeamFields({ form, update, editing }) {
             value={form.avatar_url}
             onChange={(url) => update("avatar_url")({ target: { value: url } })}
             label="Tải ảnh chân dung"
+            urlLabel="Liên kết ảnh chân dung"
           />
-          <label className="admin-image-url">
-            Liên kết ảnh chân dung
-            <input
-              type="text"
-              value={form.avatar_url || ""}
-              onChange={update("avatar_url")}
-              placeholder="https://..."
-            />
-          </label>
         </div>
       </div>
 
@@ -477,16 +469,8 @@ export default function CatalogManager({ kind }) {
                     value={form.image_url}
                     onChange={(url) => update("image_url")({ target: { value: url } })}
                     label="Tải ảnh sản phẩm"
+                    urlLabel="Liên kết ảnh sản phẩm"
                   />
-                  <label className="admin-image-url">
-                    Liên kết ảnh sản phẩm
-                    <input
-                      type="text"
-                      value={form.image_url || ""}
-                      onChange={update("image_url")}
-                      placeholder="https://..."
-                    />
-                  </label>
                 </div>
               </div>
 

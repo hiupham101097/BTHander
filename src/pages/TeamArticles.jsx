@@ -397,10 +397,6 @@ export function TeamArticleDetail() {
             <div className="newspaper-cover-frame">
               <img src={article.thumbnail} alt={article.title} className="newspaper-cover-img" />
             </div>
-            <figcaption className="newspaper-cover-caption">
-              <span className="caption-text">Hình ảnh minh họa: Hạ tầng mạng nơ-ron và giải thuật điện toán đám mây.</span>
-              <span className="caption-credit">Nguồn: Ban Kỹ Thuật BThander</span>
-            </figcaption>
           </figure>
         ) : null}
 

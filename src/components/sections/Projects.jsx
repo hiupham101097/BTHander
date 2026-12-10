@@ -1,12 +1,12 @@
 import React, { useState } from "react";
-import { ArrowUpRight, Check, Code2, Layers3, Sparkles } from "lucide-react";
+import { ArrowUpRight, Check, Code2, Layers3 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../../lib/api.js";
 import ApiListState from "../ui/ApiListState.jsx";
 import useApiList from "../../hooks/useApiList.js";
 
-function ProjectCard({ project, index, user, interested, pending, markInterest }) {
+function ProjectCard({ project, user, interested, pending, markInterest }) {
   const [failedImage, setFailedImage] = useState(null);
   const visual = project.cover_image || project.gallery?.[0]?.image_url;
   const hasImage = Boolean(visual && visual !== failedImage);
@@ -31,25 +31,11 @@ function ProjectCard({ project, index, user, interested, pending, markInterest }
               <span>{visual ? "Không tải được ảnh bìa" : "Chưa có ảnh bìa"}</span>
             </div>
           )}
-          {hasImage && <div className="project-cover-overlay" />}
-          <div className="project-tech-badge">
-            <Sparkles size={13} />
-            <span>CASE STUDY</span>
-          </div>
-          <Link
-            className="project-open-btn"
-            to={projectUrl}
-            onClick={(e) => e.stopPropagation()}
-            aria-label={`Xem chi tiết ${project.name}`}
-          >
-            <ArrowUpRight size={18} />
-          </Link>
         </div>
 
         <div className="project-card-body">
           <div className="project-card-title-row">
             <h3>{project.name}</h3>
-            <span className="project-index-num">{"#" + String(index + 1).padStart(2, "0")}</span>
           </div>
 
           <div className="project-languages-list">
@@ -78,7 +64,7 @@ function ProjectCard({ project, index, user, interested, pending, markInterest }
               to={projectUrl}
               onClick={(e) => e.stopPropagation()}
             >
-              <span>Khám phá case study</span>
+              <span>Xem dự án</span>
               <ArrowUpRight size={15} />
             </Link>
 
@@ -170,11 +156,10 @@ export default function Projects() {
         />
         {state === "ready" && filteredApi.length > 0 && (
           <div className="projects-spacious-grid">
-            {filteredApi.map((project, index) => (
+            {filteredApi.map((project) => (
               <ProjectCard
                 key={project.id}
                 project={project}
-                index={index}
                 user={user}
                 interested={interested}
                 pending={pending}

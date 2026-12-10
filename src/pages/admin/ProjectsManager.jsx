@@ -5,7 +5,6 @@ import {
   Plus,
   Trash2,
   X,
-  Image as ImageIcon,
   ArrowUp,
   ArrowDown,
   Smartphone,
@@ -14,6 +13,7 @@ import {
   Layers,
   Code2,
 } from "lucide-react";
+import FormField from "../../components/ui/FormField.jsx";
 import ImageUpload from "../../components/ui/ImageUpload.jsx";
 import AdminModal from "../../components/admin/AdminModal.jsx";
 import AdminBlockEditor, {
@@ -24,8 +24,7 @@ import AdminBlockEditor, {
 import PriceInput from "../../components/admin/PriceInput.jsx";
 
 /* ── Screen Editor Card for Interactive Showcase ── */
-function ScreenEditorCard({ item, index, total, category, onChange, onMove, onRemove, galleryUploading, onUploadingChange }) {
-  const isMobile = category === "mobile";
+function ScreenEditorCard({ item, index, total, onChange, onMove, onRemove, galleryUploading, onUploadingChange }) {
 
   return (
     <div className="screen-card-box">
@@ -65,58 +64,17 @@ function ScreenEditorCard({ item, index, total, category, onChange, onMove, onRe
         </div>
       </div>
 
-      <div className="screen-card-grid">
-        <div className="screen-card-inputs">
-          <label className="admin-field-label">
-            Tên màn hình (Hiển thị tab điều hướng & tiêu đề)
-            <input
-              type="text"
-              value={item.label}
-              onChange={(e) => onChange("label", e.target.value)}
-              placeholder="VD: Màn hình chính / Bảng điều khiển tài chính"
-              required
-            />
-          </label>
-
-          <label className="admin-field-label">
-            Mô tả chi tiết tính năng màn hình
-            <textarea
-              rows={3}
-              value={item.desc}
-              onChange={(e) => onChange("desc", e.target.value)}
-              placeholder="VD: Giao diện trực quan, tối ưu trải nghiệm chạm vuốt 60fps trên di động..."
-            />
-          </label>
-
-          <div className="block-image-fields">
-            <ImageUpload
-              value={item.image_url}
-              onChange={(url) => onChange("image_url", url)}
-              onUploadingChange={onUploadingChange}
-              disabled={galleryUploading}
-              label="Tải ảnh màn hình"
-              showPreview={false}
-            />
-            <label>
-              Liên kết ảnh màn hình
-              <input type="text" value={item.image_url} disabled={galleryUploading} onChange={(e) => onChange("image_url", e.target.value)} />
-            </label>
-          </div>
-        </div>
-
-        <div className="screen-card-preview-col">
-          <span className="preview-label">Khung {isMobile ? "Smartphone" : "Browser"}:</span>
-          <div className={`admin-screen-mockup ${isMobile ? "mockup-mobile" : "mockup-web"}`}>
-            {item.image_url ? (
-              <img src={item.image_url} alt={item.label || "Preview"} className="admin-mockup-img" />
-            ) : (
-              <div className="admin-mockup-placeholder">
-                <ImageIcon size={22} style={{ opacity: 0.4 }} />
-                <span>Chưa có ảnh</span>
-              </div>
-            )}
-          </div>
-        </div>
+      <div className="screen-card-inputs">
+        <FormField label="Tên màn hình" value={item.label} onChange={(event) => onChange("label", event.target.value)} required />
+        <FormField as="textarea" label="Mô tả màn hình" rows={3} value={item.desc} onChange={(event) => onChange("desc", event.target.value)} />
+        <ImageUpload
+          value={item.image_url}
+          onChange={(url) => onChange("image_url", url)}
+          onUploadingChange={onUploadingChange}
+          disabled={galleryUploading}
+          label="Tải ảnh màn hình"
+          urlLabel="Liên kết ảnh màn hình"
+        />
       </div>
     </div>
   );
@@ -363,37 +321,14 @@ export default function ProjectsManager() {
         {error && <p className="form-error" style={{ marginBottom: 18 }}>{error}</p>}
 
         <div className="admin-form-grid">
-          <label>
-            <span>Tên dự án <span className="required-star">*</span></span>
-            <input
-              required
-              value={form.name}
-              onChange={handleFieldChange("name")}
-              placeholder="VD: Cổng thanh toán"
-            />
-          </label>
+          <FormField label="Tên dự án" required value={form.name} onChange={handleFieldChange("name")} />
+          <FormField as="select" label="Loại dự án" required value={form.category} onChange={handleFieldChange("category")}>
+            <option value="web">Website & Web App</option>
+            <option value="mobile">Mobile App (iOS / Android)</option>
+            <option value="software">Phần mềm & Hệ thống máy tính</option>
+          </FormField>
+          <FormField label="Ngôn ngữ và công nghệ" hint="Phân cách bằng dấu phẩy." required value={form.languages} onChange={handleFieldChange("languages")} />
 
-          <label>
-            <span>Loại dự án <span className="required-star">*</span></span>
-            <select required value={form.category} onChange={handleFieldChange("category")}>
-              <option value="web">Website & Web App</option>
-              <option value="mobile">Mobile App (iOS / Android)</option>
-              <option value="software">Phần mềm & Hệ thống máy tính</option>
-            </select>
-          </label>
-
-          <label>
-            <span>Ngôn ngữ & Công nghệ sử dụng <span className="required-star">*</span></span>
-            <input
-              required
-              value={form.languages}
-              onChange={handleFieldChange("languages")}
-              placeholder="VD: React, Node.js, Flutter"
-            />
-            <span className="admin-field-hint">Phân cách nhau bởi dấu phẩy</span>
-          </label>
-
-          {/* Optimized Price Input with formatted preview & quick presets */}
           <PriceInput
             value={form.price}
             onChange={(val) => setForm((v) => ({ ...v, price: val }))}
@@ -402,46 +337,27 @@ export default function ProjectsManager() {
             label="Chi phí triển khai / Giá mẫu"
           />
 
-          <label className="admin-form-full">
-            <span>Mô tả ngắn (Hiển thị nổi bật trên thẻ dự án trang chủ)</span>
-            <textarea
-              value={form.description}
-              onChange={handleFieldChange("description")}
-              rows={2}
-              placeholder="Tóm tắt giá trị cốt lõi và kết quả dự án đem lại cho người dùng…"
-            />
-          </label>
+          <FormField
+            as="textarea"
+            className="admin-form-full"
+            label="Mô tả ngắn"
+            hint="Hiển thị trên thẻ dự án ở trang chủ."
+            value={form.description}
+            onChange={handleFieldChange("description")}
+            rows={3}
+          />
 
           <div className="admin-form-full">
-            <span style={{ display: "block", marginBottom: 6, fontWeight: 600, fontSize: 13, color: "var(--admin-ink-soft)" }}>
-              Ảnh bìa dự án (Cover Image)
-            </span>
-            <div style={{ display: "flex", gap: 12, alignItems: "flex-start", flexWrap: "wrap" }}>
-              <ImageUpload
-                value={form.cover_image}
-                onChange={(url) => setForm((v) => ({ ...v, cover_image: url }))}
-                label="Tải ảnh bìa từ máy"
-              />
-              <label className="admin-image-url">
-                Liên kết ảnh bìa
-                <input
-                  type="text"
-                  value={form.cover_image || ""}
-                  onChange={handleFieldChange("cover_image")}
-                  placeholder="https://..."
-                />
-              </label>
-            </div>
+            <h4 className="admin-field-heading">Ảnh bìa dự án</h4>
+            <ImageUpload
+              value={form.cover_image}
+              onChange={(url) => setForm((current) => ({ ...current, cover_image: url }))}
+              label="Tải ảnh bìa từ máy"
+              urlLabel="Liên kết ảnh bìa"
+            />
           </div>
 
-          <label className="admin-form-full">
-            <span>Dòng tag giới thiệu (Hiển thị ở đầu trang chi tiết dự án)</span>
-            <input
-              value={form.detail_tag}
-              onChange={handleFieldChange("detail_tag")}
-              placeholder="VD: Kiến trúc vi dịch vụ chịu tải cao, sẵn sàng phục vụ 500k active users"
-            />
-          </label>
+          <FormField className="admin-form-full" label="Dòng giới thiệu dự án" value={form.detail_tag} onChange={handleFieldChange("detail_tag")} />
         </div>
 
         {/* ── Block Editor for Full Description ── */}
@@ -512,7 +428,6 @@ export default function ProjectsManager() {
                   item={item}
                   index={index}
                   total={form.gallery.length}
-                  category={form.category}
                   galleryUploading={galleryUploading}
                   onUploadingChange={setGalleryUploading}
                   onChange={(field, val) => handleItemDirectChange("gallery", index, field, val)}

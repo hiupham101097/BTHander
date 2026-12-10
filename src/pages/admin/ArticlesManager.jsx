@@ -1,3 +1,4 @@
+import FormField from "../../components/ui/FormField.jsx";
 import ImageUpload from "../../components/ui/ImageUpload.jsx";
 import React, { useEffect, useState, useMemo } from "react";
 import {
@@ -220,37 +221,17 @@ export default function ArticlesManager() {
             </select>
           </label>
 
-          <label className="admin-form-full">
-            <span>Tiêu đề bài viết <span className="required-star">*</span></span>
-            <input
-              required
-              value={form.title}
-              onChange={update("title")}
-              placeholder="VD: Kinh nghiệm tối ưu hóa hiệu năng ứng dụng React quy mô lớn…"
-              style={{ fontSize: 15, fontWeight: 600 }}
-            />
-          </label>
+          <FormField className="admin-form-full" label="Tiêu đề bài viết" required value={form.title} onChange={update("title")} />
 
-          <label className="admin-form-full">
-            <span>Tóm tắt nội dung (Excerpt)</span>
-            <textarea
-              rows={2}
-              value={form.excerpt}
-              onChange={update("excerpt")}
-              placeholder="Mô tả ngắn gọn khoảng 2-3 câu hiển thị tại danh sách bài viết…"
-            />
-          </label>
+          <FormField as="textarea" className="admin-form-full" label="Tóm tắt bài viết" rows={3} value={form.excerpt} onChange={update("excerpt")} />
 
           <div className="admin-form-full block-image-fields">
             <ImageUpload
               label="Tải ảnh bìa"
+              urlLabel="Liên kết ảnh bìa"
               value={form.thumbnail}
               onChange={(thumbnail) => setForm((current) => ({ ...current, thumbnail }))}
             />
-            <label>
-              Liên kết ảnh bìa
-              <input type="text" value={form.thumbnail || ""} onChange={update("thumbnail")} />
-            </label>
           </div>
         </div>
 

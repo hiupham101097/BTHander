@@ -32,14 +32,15 @@ export default function PriceInput({
         }).format(numValue);
 
   return (
-    <div className="admin-field-label">
-      <label htmlFor={inputId}>
+    <div className="form-field">
+      <label htmlFor={inputId} className="form-field-label">
         {label} {required && <span className="required-star">*</span>}
       </label>
 
       <div className="price-input-row">
         <input
           id={inputId}
+          className="form-control"
           type="number"
           min="0"
           step="any"
@@ -53,6 +54,7 @@ export default function PriceInput({
         />
         {onCurrencyChange ? (
           <select
+            className="form-control"
             aria-label="Đơn vị tiền tệ"
             value={currency}
             onChange={(e) => onCurrencyChange(e.target.value)}

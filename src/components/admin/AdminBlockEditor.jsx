@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import ImageUpload from "../ui/ImageUpload.jsx";
+import FormField from "../ui/FormField.jsx";
 import {
   Type,
   Heading,
@@ -146,24 +147,22 @@ export default function AdminBlockEditor({ blocks, onChange }) {
 
             {/* Text Block Content */}
             {isText && (
-              <textarea
-                aria-label={`Đoạn văn ${idx + 1}`}
+              <FormField
+                as="textarea"
+                label="Nội dung đoạn văn"
                 rows={4}
-                value={block.content}
+                value={block.content || ""}
                 onChange={(e) => update(idx, { content: e.target.value })}
-                placeholder="Nhập nội dung đoạn văn bản (hỗ trợ xuống dòng tự nhiên)…"
               />
             )}
 
             {/* Heading Block Content */}
             {isHeading && (
-              <input
+              <FormField
                 type="text"
-                aria-label={`Tiêu đề khối ${idx + 1}`}
-                value={block.content}
+                label="Tiêu đề mục"
+                value={block.content || ""}
                 onChange={(e) => update(idx, { content: e.target.value })}
-                placeholder="Nhập tiêu đề mục (VD: 1. Giới thiệu tổng quan)…"
-                style={{ fontWeight: 700, fontSize: 15 }}
               />
             )}
 
@@ -173,18 +172,12 @@ export default function AdminBlockEditor({ blocks, onChange }) {
                 <ImageUpload
                   value={block.url}
                   label="Tải ảnh từ máy"
+                  urlLabel="Liên kết ảnh"
                   onChange={(url) => update(idx, { url })}
                   onUploadingChange={setUploading}
                   disabled={uploading}
                 />
-                <label>
-                  Liên kết ảnh
-                  <input type="text" value={block.url || ""} disabled={uploading} onChange={(e) => update(idx, { url: e.target.value })} />
-                </label>
-                <label>
-                  Chú thích ảnh
-                  <input type="text" value={block.caption || ""} onChange={(e) => update(idx, { caption: e.target.value })} />
-                </label>
+                <FormField label="Chú thích bên dưới ảnh (tùy chọn)" value={block.caption || ""} onChange={(e) => update(idx, { caption: e.target.value })} />
               </div>
             )}
           </div>

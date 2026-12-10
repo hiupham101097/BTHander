@@ -1,10 +1,11 @@
-import React from "react";
+import React, { useState } from "react";
 import { ArrowUpRight, Download, LayoutGrid, Sparkles } from "lucide-react";
 import ApiListState from "../ui/ApiListState.jsx";
 import useApiList from "../../hooks/useApiList.js";
 
 function AppCard({ app }) {
   const Icon = app.icon || Sparkles;
+  const [failedImage, setFailedImage] = useState(null);
 
   return (
     <div className="app-card-cell">
@@ -13,7 +14,11 @@ function AppCard({ app }) {
       >
         <div className="free-app-top-row">
           <div className="free-app-icon-wrapper">
-            <Icon size={22} />
+            {app.image_url && app.image_url !== failedImage ? (
+              <img src={app.image_url} alt="" loading="lazy" onError={() => setFailedImage(app.image_url)} />
+            ) : (
+              <Icon size={22} aria-hidden="true" />
+            )}
           </div>
           <span className="free-app-status-pill">
             <span className="pill-pulse-dot" /> MIỄN PHÍ

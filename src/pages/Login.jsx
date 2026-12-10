@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { apiRequest } from "../lib/api.js";
+import FormField from "../components/ui/FormField.jsx";
+import PasswordField from "../components/ui/PasswordField.jsx";
 import BrandLogo from "../components/ui/BrandLogo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -10,7 +12,6 @@ export default function Login() {
   const { setSession } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -34,14 +35,8 @@ export default function Login() {
     <h1>Đăng nhập</h1>
     <p className="auth-subtitle">Đăng nhập để sử dụng các tính năng dành cho người dùng.</p>
     <form onSubmit={submit} className="auth-form">
-      <label>Email<input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="ban@example.com" /></label>
-      <div className="auth-password">
-        <label htmlFor="login-password">Mật khẩu</label>
-        <div className="password-field">
-          <input id="login-password" required type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
-          <button className="password-toggle" type="button" aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} onClick={() => setShowPassword((value) => !value)}>{showPassword ? "Ẩn" : "Hiện"}</button>
-        </div>
-      </div>
+      <FormField label="Email" type="email" name="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
+      <PasswordField id="login-password" label="Mật khẩu" name="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
       <Link className="auth-link auth-forgot-link" to="/forgot-password">Quên mật khẩu?</Link>
       {error && <p className="auth-error" role="alert">{error}</p>}
       <button type="submit" className="btn-primary" disabled={submitting}>{submitting ? "Đang xử lý…" : "Đăng nhập"}</button>

@@ -243,9 +243,6 @@
   align-content: center;
 }
 
-.public-shell .contact-form-spacious input,
-.public-shell .contact-form-spacious select,
-.public-shell .contact-form-spacious textarea,
 .auth-page .auth-form input {
   font-size: 16px;
 }
@@ -776,7 +773,8 @@
 }
 
 .hero-stage-container {
-  position: relative;
+  display: grid;
+  grid-template-rows: minmax(350px, 1fr) auto;
   min-width: 0;
   margin: 0;
   background: #d8e6ec;
@@ -785,8 +783,7 @@
 .hero-showcase-stage {
   position: relative;
   overflow: hidden;
-  height: 100%;
-  min-height: 350px;
+  min-height: 0;
 }
 
 .hero-stage-img {
@@ -820,43 +817,30 @@
   animation-play-state: paused;
 }
 
+.hero-visual-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 14px;
+  background: #f8fcff;
+  border-top: 1px solid var(--line);
+}
+
 .hero-motion-toggle {
-  position: absolute;
-  z-index: 1;
-  inset: 14px 14px auto auto;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   min-height: 44px;
-  padding: 7px 11px;
-  border: 1px solid #7a9bb4;
-  border-radius: 7px;
-  background: #142c43;
-  color: #fff;
-  font: 600 12px/1.25 var(--font-ui);
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font: 600 13px/1.25 var(--font-ui);
   cursor: pointer;
-  transition: background-color 160ms ease;
 }
 
 .hero-motion-toggle:hover {
-  background: #245676;
-}
-
-.public-shell .hero-motion-toggle:focus-visible {
-  outline-color: #142c43;
-  box-shadow: 0 0 0 2px #fff;
-}
-
-.hero-stage-container figcaption {
-  position: absolute;
-  inset: auto 14px 14px auto;
-  max-width: calc(100% - 28px);
-  padding: 6px 10px;
-  border-radius: 5px;
-  color: #243d51;
-  background: #fff;
-  font-size: 12px;
-  line-height: 1.45;
+  text-decoration: underline;
 }
 
 .hero-capability-row {
@@ -926,13 +910,8 @@
     aspect-ratio: 3 / 1.85;
   }
 
-  .hero-stage-container figcaption {
-    inset: auto 8px 8px auto;
-    font-size: 11px;
-  }
-
-  .hero-motion-toggle {
-    inset: 8px 8px auto auto;
+  .hero-stage-container {
+    grid-template-rows: auto auto;
   }
 
   .hero-track-panel {
@@ -1176,55 +1155,6 @@
   display: block !important;
 }
 
-.project-cover-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(3, 7, 18, 0.05) 0%, rgba(5, 11, 24, 0.95) 100%);
-}
-
-.project-tech-badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 9px;
-  border-radius: var(--radius-sm);
-  background: rgba(3, 7, 18, 0.85);
-  border: 1px solid rgba(0, 240, 255, 0.28);
-  color: #d7efff;
-  font-family: var(--font-ui);
-  font-size: 10px;
-  font-weight: 600;
-  backdrop-filter: blur(10px);
-}
-
-.project-open-btn {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: rgba(3, 7, 18, 0.8);
-  border: 1px solid var(--line-cyber-strong);
-  color: #fff;
-  text-decoration: none;
-  backdrop-filter: blur(8px);
-  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
-}
-
-.project-open-btn:hover {
-  background: var(--cyber-cyan);
-  color: #fff;
-}
-
 .project-card-body {
   padding: 22px; /* Reduced from 32px */
   display: flex;
@@ -1245,12 +1175,6 @@
   color: var(--text-primary);
   margin: 0;
   letter-spacing: -0.015em;
-}
-
-.project-index-num {
-  font-family: var(--font-ui);
-  font-size: 11px;
-  color: var(--text-dim);
 }
 
 .project-languages-list {
@@ -1401,6 +1325,12 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 18px;
+}
+
+.free-app-icon-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .free-app-icon-wrapper {
@@ -1555,29 +1485,6 @@
   height: 100% !important;
   object-fit: cover !important;
   display: block !important;
-}
-
-.service-visual-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(3, 7, 18, 0.05) 0%, rgba(5, 11, 24, 0.95) 100%);
-}
-
-.prod-icon-box {
-  position: absolute;
-  bottom: 14px;
-  left: 18px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-sm);
-  background: rgba(3, 7, 18, 0.85);
-  border: 1px solid var(--line-cyber-strong);
-  color: #d7efff;
-  backdrop-filter: blur(10px);
 }
 
 .service-card-content {
@@ -2000,40 +1907,6 @@
   gap: 14px;
 }
 
-.input-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.input-group label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.input-group input,
-.input-group select,
-.input-group textarea {
-  width: 100%;
-  padding: 10px 14px; /* Reduced from 14px 18px */
-  border-radius: var(--radius-sm);
-  background: var(--bg-card) !important;
-  border: 1px solid var(--line-cyber) !important;
-  color: var(--text-primary) !important;
-  font-family: inherit;
-  font-size: 14px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.input-group input:focus,
-.input-group select:focus,
-.input-group textarea:focus {
-  outline: none;
-  border-color: var(--cyber-cyan) !important;
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
 .contact-status-banner {
   padding: 12px 18px;
   border-radius: var(--radius-sm);
@@ -2353,7 +2226,7 @@
   margin-top: 24px;
 }
 
-.project-screen-button {
+.project-screen-frame {
   position: relative;
   display: grid;
   width: 100%;
@@ -2364,10 +2237,9 @@
   border-radius: 12px;
   background: #142c40;
   color: #fff;
-  cursor: zoom-in;
 }
 
-.project-screen-button img,
+.project-screen-frame img,
 .project-media-dialog img {
   display: block;
   width: auto;
@@ -2383,17 +2255,14 @@
   padding: 24px;
 }
 
-.project-screen-zoom {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid #ffffff65;
-  border-radius: 8px;
-  background: #142c40;
+.project-media-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.project-media-actions .btn-ghost {
+  min-height: 44px;
 }
 
 .project-media-info h3 {

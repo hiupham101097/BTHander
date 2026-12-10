@@ -32,10 +32,9 @@ export default function InteractiveProjectShowcase({ project }) {
       <div className="wrap">
         <h2 className="section-title">Hình ảnh dự án</h2>
         <div className="project-media-layout">
-          <button type="button" className="project-screen-button" onClick={open} aria-label={`Phóng to ${label}`}>
+          <div className="project-screen-frame">
             <ProjectScreenImage key={active.image_url} src={active.image_url} label={label} />
-            <span className="project-screen-zoom"><Maximize2 size={17} aria-hidden="true" /></span>
-          </button>
+          </div>
 
           <div className="project-media-info">
             <h3>{label}</h3>
@@ -47,7 +46,12 @@ export default function InteractiveProjectShowcase({ project }) {
                 <button type="button" onClick={() => go(1)} aria-label="Hình tiếp theo"><ChevronRight size={20} /></button>
               </div>
             )}
-            <a href="/#contact" className="btn-ghost">Trao đổi về dự án <ArrowUpRight size={16} /></a>
+            <div className="project-media-actions">
+              <button type="button" className="btn-ghost" onClick={open} aria-label={`Phóng to ${label}`}>
+                <Maximize2 size={16} aria-hidden="true" /> Phóng to ảnh
+              </button>
+              <a href="/#contact" className="btn-ghost">Trao đổi về dự án <ArrowUpRight size={16} /></a>
+            </div>
           </div>
         </div>
       </div>

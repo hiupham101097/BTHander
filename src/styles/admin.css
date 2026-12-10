@@ -1446,11 +1446,60 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.image-upload-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-field-heading {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.image-upload-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #e8b4ad;
+  border-radius: 8px;
+  color: #a13526;
+  background: #fff7f6;
+  font: 600 13px/1.4 var(--font-ui);
+  cursor: pointer;
+}
+
+.image-upload-remove:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.image-upload-url > summary {
+  display: list-item;
+  width: fit-content;
+  min-height: 38px;
+  padding-block: 8px;
+  color: var(--admin-accent);
+  font: 600 14px/1.45 var(--font-ui);
+  cursor: pointer;
+}
+
+.image-upload-url[open] > .form-field {
+  margin-top: 4px;
 }
 
 .image-upload-button {
   position: relative;
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 8px;
   padding: 9px 15px;
@@ -1513,16 +1562,10 @@
   gap: 10px;
 }
 
-.block-image-fields > label,
-.admin-image-url {
+.block-image-fields > label {
   display: grid;
   gap: 4px;
   font-size: 13px;
-}
-
-.admin-image-url {
-  flex: 1 1 190px;
-  min-width: 0;
 }
 
 .account-empty {
