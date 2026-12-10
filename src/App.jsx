@@ -33,7 +33,7 @@ export default function App() {
       <AuthProvider>
         <ScrollToTop />
         <RouteBoundary>
-        <Suspense fallback={<div className="wrap detail-state" role="status" aria-live="polite">Đang tải trang…</div>}>
+        <Suspense fallback={<div className="route-state"><div className="wrap detail-state" role="status">Đang tải trang…</div></div>}>
         <Routes>
           {/* ── Public ── */}
           <Route element={<MainLayout />}>
@@ -160,7 +160,7 @@ export default function App() {
           >
             <Route index element={<Profile />} />
           </Route>
-          <Route path="*" element={<div className="wrap detail-state"><h1>Không tìm thấy trang</h1><a className="btn-primary" href="/">Về trang chủ</a></div>} />
+          <Route path="*" element={<main className="route-state"><div className="wrap detail-state"><h1>Không tìm thấy trang</h1><a className="btn-primary" href="/">Về trang chủ</a></div></main>} />
         </Routes>
         </Suspense>
         </RouteBoundary>

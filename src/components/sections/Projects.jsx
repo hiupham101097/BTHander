@@ -1,82 +1,37 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { ArrowUpRight, Check, Code2, Layers3, Sparkles } from "lucide-react";
-import Reveal from "../ui/Reveal.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../../lib/api.js";
+import ApiListState from "../ui/ApiListState.jsx";
 import useApiList from "../../hooks/useApiList.js";
 
-const FALLBACK_PROJECTS = [
-  {
-    id: "space-blast",
-    name: "SPACE BLAST",
-    description: "Game hành động không gian thế hệ mới do Brave Trust Hander phát triển với đồ họa tương tác 3D và tối ưu hiệu năng mượt mà trên thiết bị di động.",
-    languages: ["Game Mobile", "Unity / C#", "3D Interactive"],
-    configuration: { "Loại": "Action Game", "Hiệu năng": "60 FPS Cố định", "Nền tảng": "iOS / Android" },
-    price: 0,
-    currency: "VND",
-    cover_image: "/images/game-development.png",
-  },
-  {
-    id: "bang-bang",
-    name: "Bang Bang",
-    description: "Game giải trí đối kháng nhịp độ nhanh, trực quan và dễ tiếp cận, kết hợp cơ chế gameplay vật lý sáng tạo.",
-    languages: ["Game Mobile", "TypeScript", "WebGL"],
-    configuration: { "Loại": "Casual Game", "Chế độ": "Real-time Sync" },
-    price: 0,
-    currency: "VND",
-    cover_image: "/images/mobile-development.png",
-  },
-  {
-    id: "chem-hoa-qua",
-    name: "Chém hoa quả",
-    description: "Game tương tác cảm ứng trực tiếp lấy cảm hứng từ thao tác chém trái cây, tối ưu chuyển động hạt và hiệu ứng thị giác ấn tượng.",
-    languages: ["Mobile App", "React Native", "Canvas Engine"],
-    configuration: { "Loại": "Arcade", "Điều khiển": "Cảm ứng đa điểm" },
-    price: 0,
-    currency: "VND",
-    cover_image: "/images/management-website.png",
-  },
-];
-
 function ProjectCard({ project, index, user, interested, pending, markInterest }) {
-  const cardRef = useRef(null);
+  const [failedImage, setFailedImage] = useState(null);
   const visual = project.cover_image || project.gallery?.[0]?.image_url;
+  const hasImage = Boolean(visual && visual !== failedImage);
   const projectUrl = `/projects/${project.id}`;
 
-  const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    cardRef.current.style.setProperty("--mouse-x", `${x}px`);
-    cardRef.current.style.setProperty("--mouse-y", `${y}px`);
-  };
-
   return (
-    <Reveal delay={100 + index * 80} className="project-card-cell">
-      <article
-        ref={cardRef}
-        onMouseMove={handleMouseMove}
-        className="core-project-card spotlight-card"
-      >
-        <div className="card-spotlight-glow" />
+    <div className="project-card-cell">
+      <article className="core-project-card spotlight-card">
 
         <div className="project-cover-box">
-          {visual ? (
+          {hasImage ? (
             <img
               loading="lazy"
               decoding="async"
               src={visual}
               alt={`Ảnh bìa dự án ${project.name}`}
+              onError={() => setFailedImage(visual)}
             />
           ) : (
             <div className="project-cover-empty">
               <Layers3 size={34} />
-              <span>Chưa có ảnh bìa</span>
+              <span>{visual ? "Không tải được ảnh bìa" : "Chưa có ảnh bìa"}</span>
             </div>
           )}
-          <div className="project-cover-overlay" />
+          {hasImage && <div className="project-cover-overlay" />}
           <div className="project-tech-badge">
             <Sparkles size={13} />
             <span>CASE STUDY</span>
@@ -109,7 +64,7 @@ function ProjectCard({ project, index, user, interested, pending, markInterest }
           <div className="project-meta-grid">
             <div className="meta-box">
               <small>HẠNG MỤC TRIỂN KHAI</small>
-              <strong>{Object.keys(project.configuration || {}).length || 3} cấu hình chuẩn</strong>
+              <strong>{Object.keys(project.configuration || {}).length} hạng mục</strong>
             </div>
             <div className="meta-box">
               <small>MÔ HÌNH</small>
@@ -159,12 +114,12 @@ function ProjectCard({ project, index, user, interested, pending, markInterest }
           </div>
         </div>
       </article>
-    </Reveal>
+    </div>
   );
 }
 
 export default function Projects() {
-  const { data: apiProjects } = useApiList("/api/projects?view=summary");
+  const { data: apiProjects, state, retry } = useApiList("/api/projects?view=summary");
   const [interested, setInterested] = useState([]);
   const [pending, setPending] = useState(null);
   const [actionError, setActionError] = useState("");
@@ -173,8 +128,6 @@ export default function Projects() {
   const filteredApi = (apiProjects || []).filter(
     (project) => !project.name?.toLocaleLowerCase("vi").includes("ứng dụng miễn phí")
   );
-
-  const displayProjects = filteredApi.length > 0 ? filteredApi : FALLBACK_PROJECTS;
 
   const markInterest = async (id) => {
     if (pending !== null) return;
@@ -193,19 +146,13 @@ export default function Projects() {
   return (
     <section className="section projects-section" id="projects" aria-label="Dự án thực tế">
       <div className="wrap">
-        <div className="section-head-center">
-          <Reveal>
-            <div className="section-eyebrow-box">
-              <span className="eyebrow-tag">PORTFOLIO DỰ ÁN</span>
-              <span className="eyebrow-id">{"// CASE-STUDIES.02"}</span>
-            </div>
-            <h2 className="section-title">
-              Sản phẩm thật. <span className="shimmer-text">Năng lực nhìn thấy được.</span>
-            </h2>
+        <div className="section-heading">
+          <div>
+            <h2 className="section-title">Dự án đã thực hiện</h2>
             <p className="section-sub">
               Mỗi dự án được thiết kế bài bản, kiểm chứng thực nghiệm và bàn giao với kiến trúc chuẩn chỉ và phạm vi rõ ràng.
             </p>
-          </Reveal>
+          </div>
         </div>
 
         {actionError && (
@@ -214,19 +161,28 @@ export default function Projects() {
           </p>
         )}
 
-        <div className="projects-spacious-grid">
-          {displayProjects.map((project, index) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={index}
-              user={user}
-              interested={interested}
-              pending={pending}
-              markInterest={markInterest}
-            />
-          ))}
-        </div>
+        <ApiListState
+          state={state}
+          retry={retry}
+          subject="danh sách dự án"
+          empty="Chưa có dự án công khai."
+          hasItems={filteredApi.length > 0}
+        />
+        {state === "ready" && filteredApi.length > 0 && (
+          <div className="projects-spacious-grid">
+            {filteredApi.map((project, index) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                index={index}
+                user={user}
+                interested={interested}
+                pending={pending}
+                markInterest={markInterest}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

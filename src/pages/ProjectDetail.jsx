@@ -56,13 +56,13 @@ export default function ProjectDetail() {
   }
 
   if (state === "loading") {
-    return <div className="wrap detail-state">Đang tải dự án...</div>;
+    return <div className="wrap detail-state" role="status">Đang tải dự án…</div>;
   }
 
   if (!project) {
     return (
       <div className="wrap detail-state">
-        <h2 className="section-title">Không tìm thấy dự án</h2>
+        <h1 className="section-title">Không tìm thấy dự án</h1>
         <p className="section-sub">Dự án này có thể đã bị xoá hoặc đường dẫn không chính xác.</p>
         <Link to="/#projects" className="btn-ghost">Quay lại trang chủ</Link>
       </div>
@@ -75,7 +75,6 @@ export default function ProjectDetail() {
   const price = new Intl.NumberFormat("vi-VN", {
     style: "currency",
     currency: project.currency || "VND",
-    maximumFractionDigits: 0,
   }).format(project.price || 0);
 
   const isMobile = project.category === "mobile";

@@ -1,9 +1,8 @@
-import React, { useRef } from "react";
+import React, { useState } from "react";
 import { ArrowUpRight, BookOpen } from "lucide-react";
 import { Link } from "react-router-dom";
-import Reveal from "../ui/Reveal.jsx";
 import useApiList from "../../hooks/useApiList.js";
-import { TEAM as DEFAULT_TEAM } from "../../constants/data.js";
+import ApiListState from "../ui/ApiListState.jsx";
 
 function getInitials(name = "") {
   if (!name) return "BT";
@@ -46,50 +45,22 @@ function getFallbackSkills(title = "") {
   return ["Giải pháp số", "Tối ưu vận hành", "Nghiên cứu & Triển khai"];
 }
 
-const FALLBACK_MEMBERS = DEFAULT_TEAM.map((m, idx) => ({
-  id: String(idx + 1),
-  name: m.name,
-  title: m.role,
-  bio: `Đồng hành phát triển các giải pháp chất lượng cao tại Brave Trust Hander.`,
-  skills: getFallbackSkills(m.role),
-}));
-
-function TeamCard({ member, index }) {
-  const cardRef = useRef(null);
+function TeamCard({ member }) {
+  const [failedAvatar, setFailedAvatar] = useState(null);
   const displayName = formatMemberName(member.name);
   const initials = getInitials(displayName);
   const parsedSkills = parseSkills(member.skills);
   const skills = parsedSkills.length > 0 ? parsedSkills.slice(0, 3) : getFallbackSkills(member.title);
   const articleCount = Array.isArray(member.articles) ? member.articles.length : 0;
 
-  const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    cardRef.current.style.setProperty("--mouse-x", `${x}px`);
-    cardRef.current.style.setProperty("--mouse-y", `${y}px`);
-  };
-
   return (
-    <Reveal delay={70 + index * 60} className="team-card-cell">
+    <div className="team-card-cell">
       <Link
-        ref={cardRef}
-        onMouseMove={handleMouseMove}
         className="team-card spotlight-card"
         to={`/team/${member.id}`}
         aria-label={`Xem hồ sơ của ${displayName}`}
       >
-        <div className="card-spotlight-glow" />
-
         <div className="team-card-topbar">
-          <div className="team-tag-group">
-            <span className="team-index-tag">{"#" + String(index + 1).padStart(2, "0")}</span>
-            <span className="team-status-chip">
-              <span className="team-chip-dot" />
-              <span>Kỹ sư cốt lõi</span>
-            </span>
-          </div>
           <span className="team-open-arrow">
             <ArrowUpRight size={18} />
           </span>
@@ -97,8 +68,11 @@ function TeamCard({ member, index }) {
 
         <div className="team-profile-header">
           <div className="team-avatar-box">
-            <span className="avatar-ring-glow" />
-            <div className="team-avatar-initials">{initials}</div>
+            {member.avatar_url && member.avatar_url !== failedAvatar ? (
+              <img src={member.avatar_url} alt="" loading="lazy" width="52" height="52" onError={() => setFailedAvatar(member.avatar_url)} />
+            ) : (
+              <span className="team-avatar-initials" aria-hidden="true">{initials}</span>
+            )}
           </div>
           <div className="team-id-group">
             <h3 className="team-name">{displayName}</h3>
@@ -127,30 +101,23 @@ function TeamCard({ member, index }) {
           )}
         </div>
       </Link>
-    </Reveal>
+    </div>
   );
 }
 
 export default function Team() {
-  const { data: apiMembers } = useApiList("/api/team");
-  const members = (apiMembers && apiMembers.length > 0) ? apiMembers : FALLBACK_MEMBERS;
+  const { data: members, state, retry } = useApiList("/api/team");
 
   return (
     <section className="section team-section" id="team" aria-label="Đội ngũ chuyên môn">
       <div className="wrap team-wrap">
         <div className="team-heading-spacious">
           <div>
-            <Reveal>
-              <div className="section-eyebrow-box">
-                <span className="eyebrow-tag">ĐỘI NGŨ KỸ SƯ</span>
-                <span className="eyebrow-id">{"// CORE-ENGINEERS.05"}</span>
-              </div>
-              <h2 className="team-title">
-                Những người biến ý tưởng <span className="shimmer-text">thành sản phẩm thật.</span>
-              </h2>
-            </Reveal>
+            <div>
+              <h2 className="team-title">Đội ngũ BThander</h2>
+            </div>
           </div>
-          <Reveal delay={100}>
+          <div>
             <div className="team-heading-side">
               <p className="team-intro">
                 Đội ngũ đa ngành kết hợp chặt chẽ giữa lập trình phần mềm hiện đại và kỹ thuật chế tạo cơ khí chính xác, cùng hướng đến giá trị thực thi bền vững.
@@ -160,14 +127,23 @@ export default function Team() {
                 <span>Đội ngũ sẵn sàng đồng hành cùng dự án của bạn</span>
               </div>
             </div>
-          </Reveal>
+          </div>
         </div>
 
-        <div className="team-spacious-grid">
-          {members.map((member, index) => (
-            <TeamCard key={member.id || member.name} member={member} index={index} />
-          ))}
-        </div>
+        <ApiListState
+          state={state}
+          retry={retry}
+          subject="danh sách thành viên"
+          empty="Chưa có hồ sơ thành viên công khai."
+          hasItems={members.length > 0}
+        />
+        {state === "ready" && members.length > 0 && (
+          <div className="team-spacious-grid">
+            {members.map((member) => (
+              <TeamCard key={member.id} member={member} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

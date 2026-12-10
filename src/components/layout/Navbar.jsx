@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowUpRight, ChevronDown, LogOut, Menu, Settings, UserCircle, X } from "lucide-react";
 import BrandLogo from "../ui/BrandLogo.jsx";
@@ -15,6 +15,8 @@ export default function Navbar() {
   const [navOpen, setNavOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const mobileTrigger = useRef(null);
+  const profileTrigger = useRef(null);
   const { user, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -24,6 +26,18 @@ export default function Navbar() {
     setNavOpen(false);
     setMenuOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!navOpen && !menuOpen) return;
+    const closeOnEscape = (event) => {
+      if (event.key !== "Escape") return;
+      setNavOpen(false);
+      setMenuOpen(false);
+      (navOpen ? mobileTrigger : profileTrigger).current?.focus();
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [navOpen, menuOpen]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -55,8 +69,9 @@ export default function Navbar() {
           {user ? (
             <div className="profile-menu">
               <button
+                ref={profileTrigger}
                 className="profile-trigger"
-                onClick={() => setMenuOpen((value) => !value)}
+                onClick={() => { setNavOpen(false); setMenuOpen((value) => !value); }}
                 aria-expanded={menuOpen}
               >
                 <UserCircle size={19} />
@@ -88,8 +103,9 @@ export default function Navbar() {
             </div>
           )}
           <button
+            ref={mobileTrigger}
             className="nav-toggle"
-            onClick={() => setNavOpen((value) => !value)}
+            onClick={() => { setMenuOpen(false); setNavOpen((value) => !value); }}
             aria-expanded={navOpen}
             aria-label={navOpen ? "Đóng menu" : "Mở menu"}
           >

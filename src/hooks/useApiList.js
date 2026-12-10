@@ -11,7 +11,8 @@ export default function useApiList(path) {
     apiRequest(path, { signal: controller.signal })
       .then((body) => {
         if (controller.signal.aborted) return;
-        setData(body.data || []);
+        if (!Array.isArray(body.data)) throw new Error("Invalid list response");
+        setData(body.data);
         setState("ready");
       })
       .catch(() => {

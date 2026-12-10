@@ -1,5 +1,5 @@
 import "../styles/admin.css";
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import {
   ExternalLink,
@@ -14,6 +14,8 @@ import {
   Users,
   PenSquare,
   TrendingUp,
+  Menu,
+  X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import BrandLogo from "../components/ui/BrandLogo.jsx";
@@ -21,16 +23,16 @@ import BrandLogo from "../components/ui/BrandLogo.jsx";
 const PAGE_LABELS = {
   "/admin": "Tổng quan",
   "/admin/blogs": "Blog của tôi",
-  "/admin/projects": "Dự án",
-  "/admin/products": "Sản phẩm",
-  "/admin/team": "Đội ngũ",
+  "/admin/projects": "Quản lý dự án",
+  "/admin/products": "Quản lý sản phẩm",
+  "/admin/team": "Đội ngũ chuyên gia",
   "/admin/articles": "Bài viết chia sẻ",
   "/admin/users": "Quản lý tài khoản",
-  "/admin/contacts": "Liên hệ",
-  "/admin/profile": "Hồ sơ",
+  "/admin/contacts": "Yêu cầu liên hệ",
+  "/admin/profile": "Hồ sơ cá nhân",
   "/admin/my-projects": "Dự án của tôi",
-  "/admin/stats": "Thống kê",
-  "/account": "Tài khoản",
+  "/admin/stats": "Thống kê bài viết",
+  "/account": "Tài khoản của tôi",
 };
 
 function NavItem({ to, icon: Icon, label, end }) {
@@ -50,6 +52,31 @@ export default function AdminLayout() {
   const { user, isAdmin, isStaff, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const menuTrigger = useRef(null);
+  const sidebar = useRef(null);
+
+  // Close mobile drawer upon route change
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    sidebar.current?.querySelector(".admin-drawer-close")?.focus();
+    const handleEscape = (event) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      setMobileOpen(false);
+      menuTrigger.current?.focus();
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [mobileOpen]);
+
+  const closeMenu = () => {
+    setMobileOpen(false);
+    menuTrigger.current?.focus();
+  };
 
   const leave = async () => {
     await logout();
@@ -59,29 +86,39 @@ export default function AdminLayout() {
   const currentLabel = PAGE_LABELS[location.pathname] ?? "Bảng điều khiển";
   const roleLabel = isAdmin ? "Quản trị viên" : isStaff ? "Nhân viên" : "Người dùng";
   const roleBadgeClass = isAdmin ? "role-badge-admin" : isStaff ? "role-badge-staff" : "role-badge-user";
-  const initials = user?.name ? user.name.slice(0, 2).toUpperCase() : "?";
+  const initials = user?.name ? user.name.slice(0, 2).toUpperCase() : "BT";
 
   return (
     <div className="root admin-shell">
+      {/* ── Mobile Backdrop ── */}
+      <div
+        className={`admin-sidebar-backdrop ${mobileOpen ? "open" : ""}`}
+        onClick={closeMenu}
+        aria-hidden="true"
+      />
+
       {/* ── Sidebar ── */}
-      <aside className="admin-sidebar">
+      <aside className={`admin-sidebar ${mobileOpen ? "open" : ""}`} ref={sidebar} id="workspace-navigation">
         {/* Brand */}
         <div className="admin-brand">
           <BrandLogo compact />
-          <span>{isAdmin ? "Admin Panel" : "My Portal"}</span>
+          <span className="brand-logo-text">{isAdmin ? "Quản trị" : isStaff ? "Không gian nhân viên" : "Tài khoản"}</span>
+          <button className="admin-drawer-close icon-btn" type="button" onClick={closeMenu} aria-label="Đóng điều hướng">
+            <X size={18} />
+          </button>
         </div>
 
         {/* Nav */}
-        <nav className="admin-nav">
-          {isAdmin && (
+        <nav className="admin-nav" aria-label="Điều hướng tài khoản">
+          {(isAdmin || isStaff) && (
             <>
               <div className="admin-nav-section-label">Tổng quan</div>
-              <NavItem end to="/admin" icon={LayoutDashboard} label="Dashboard" />
+              <NavItem end to="/admin" icon={LayoutDashboard} label="Tổng quan" />
             </>
           )}
 
           {/* Nội dung – cả admin và staff */}
-          <div className="admin-nav-section-label">Nội dung</div>
+          {(isAdmin || isStaff) && <div className="admin-nav-section-label">Nội dung</div>}
           {(isAdmin || isStaff) && (
             <NavItem to="/admin/blogs" icon={PenSquare} label="Blog của tôi" />
           )}
@@ -95,13 +132,13 @@ export default function AdminLayout() {
           {/* Admin only */}
           {isAdmin && (
             <>
-              <div className="admin-nav-section-label">Quản lý</div>
+              <div className="admin-nav-section-label">Hệ thống & Dữ liệu</div>
               <NavItem to="/admin/projects" icon={FolderKanban} label="Tất cả dự án" />
               <NavItem to="/admin/articles" icon={FileText} label="Bài viết chia sẻ" />
-              <NavItem to="/admin/products" icon={Package} label="Sản phẩm" />
-              <NavItem to="/admin/team" icon={Users} label="Đội ngũ" />
-              <NavItem to="/admin/users" icon={ShieldCheck} label="Tài khoản" />
-              <NavItem to="/admin/contacts" icon={Mail} label="Liên hệ" />
+              <NavItem to="/admin/products" icon={Package} label="Sản phẩm & Ứng dụng" />
+              <NavItem to="/admin/team" icon={Users} label="Đội ngũ thành viên" />
+              <NavItem to="/admin/users" icon={ShieldCheck} label="Tài khoản hệ thống" />
+              <NavItem to="/admin/contacts" icon={Mail} label="Yêu cầu liên hệ" />
             </>
           )}
 
@@ -118,13 +155,13 @@ export default function AdminLayout() {
           <div className="admin-sidebar-user">
             <div className="admin-sidebar-user-avatar">{initials}</div>
             <div className="admin-sidebar-user-info">
-              <div className="admin-sidebar-user-name">{user?.name}</div>
+              <div className="admin-sidebar-user-name">{user?.name || "Người dùng"}</div>
               <div className="admin-sidebar-user-role">{roleLabel}</div>
             </div>
           </div>
-          <a href="/" className="admin-back-site">
+          <a href="/" target="_blank" rel="noopener noreferrer" className="admin-back-site">
             <ExternalLink size={15} />
-            <span>Xem trang chủ</span>
+            <span>Xem trang web chính</span>
           </a>
         </div>
       </aside>
@@ -134,9 +171,22 @@ export default function AdminLayout() {
         {/* Topbar */}
         <header className="admin-topbar">
           <div className="admin-topbar-left">
-            <div className="admin-topbar-title">{currentLabel}</div>
-            <div className="admin-topbar-breadcrumb">
-              BTHander · {isAdmin ? "Admin" : "Staff"} Panel
+            <button
+              ref={menuTrigger}
+              type="button"
+              className="admin-menu-toggle"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={mobileOpen ? "Đóng điều hướng" : "Mở điều hướng"}
+              aria-expanded={mobileOpen}
+              aria-controls="workspace-navigation"
+            >
+              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+            <div>
+              <div className="admin-topbar-title">{currentLabel}</div>
+              <div className="admin-topbar-breadcrumb">
+                BThander · {isAdmin ? "Quản trị hệ thống" : isStaff ? "Không gian nhân viên" : "Tài khoản cá nhân"}
+              </div>
             </div>
           </div>
 
@@ -145,9 +195,14 @@ export default function AdminLayout() {
               <div className="admin-user-name">{user?.name}</div>
               <span className={`role-badge ${roleBadgeClass}`}>{roleLabel}</span>
             </div>
-            <button className="btn-ghost admin-logout" onClick={leave}>
+            <button
+              type="button"
+              className="admin-logout"
+              onClick={leave}
+              title="Đăng xuất khỏi hệ thống"
+            >
               <LogOut size={15} />
-              Đăng xuất
+              <span>Đăng xuất</span>
             </button>
           </div>
         </header>

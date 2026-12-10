@@ -1,124 +1,24 @@
-import React, { useEffect, useState } from "react";
+import ImageUpload from "../../components/ui/ImageUpload.jsx";
+import React, { useEffect, useState, useMemo } from "react";
 import {
   FileText,
-  Image,
   Pencil,
   Plus,
   Trash2,
-  Type,
-  X,
   Eye,
   EyeOff,
+  Search,
+  X,
+  PenSquare,
+  Clock,
 } from "lucide-react";
+import AdminModal from "../../components/admin/AdminModal.jsx";
+import AdminBlockEditor, {
+  stringToBlocks,
+  blocksToString,
+  makeText,
+} from "../../components/admin/AdminBlockEditor.jsx";
 
-/* ── Block helpers ── */
-const makeText = () => ({ type: "text", content: "" });
-const makeHeading = () => ({ type: "heading", content: "" });
-const makeImage = () => ({ type: "image", url: "", caption: "" });
-
-function blocksToString(blocks) {
-  return JSON.stringify(blocks);
-}
-
-function stringToBlocks(raw) {
-  if (!raw) return [makeText()];
-  try {
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) return parsed.length ? parsed : [makeText()];
-  } catch { /* legacy plain text */ }
-  return [{ type: "text", content: raw }];
-}
-
-/* ── Block Editor ── */
-function BlockEditor({ blocks, onChange }) {
-  const update = (idx, patch) => {
-    onChange(blocks.map((b, i) => (i === idx ? { ...b, ...patch } : b)));
-  };
-  const remove = (idx) => onChange(blocks.filter((_, i) => i !== idx));
-  const add = (factory) => onChange([...blocks, factory()]);
-
-  const uploadImage = async (idx, file) => {
-    if (!file) return;
-    const data = new FormData();
-    data.append("file", file);
-    const res = await fetch("/api/media", { method: "POST", credentials: "include", body: data });
-    const body = await res.json();
-    if (res.ok) update(idx, { url: body.data.url });
-    else alert("Lỗi tải ảnh: " + (body.error || ""));
-  };
-
-  return (
-    <div className="block-editor">
-      {blocks.map((block, idx) => (
-        <div className="block-editor-item" key={idx}>
-          <div className="block-editor-item-header">
-            <span className={`block-type-badge${block.type === "image" ? " block-type-badge-image" : ""}`}>
-              {block.type === "text" ? <><Type size={11} /> Văn bản</> :
-               block.type === "heading" ? <><Type size={11} /> Tiêu đề</> :
-               <><Image size={11} /> Hình ảnh</>}
-            </span>
-            <div className="block-editor-actions">
-              <button type="button" className="icon-btn icon-danger" onClick={() => remove(idx)}>
-                <Trash2 size={13} />
-              </button>
-            </div>
-          </div>
-
-          {block.type === "text" && (
-            <textarea
-              rows={4}
-              value={block.content}
-              onChange={(e) => update(idx, { content: e.target.value })}
-              placeholder="Nội dung đoạn văn…"
-              style={{ width: "100%", border: "1.5px solid #e2e8f0", borderRadius: 8, padding: "10px 12px", font: "inherit", resize: "vertical" }}
-            />
-          )}
-
-          {block.type === "heading" && (
-            <input
-              value={block.content}
-              onChange={(e) => update(idx, { content: e.target.value })}
-              placeholder="Tiêu đề mục…"
-              style={{ width: "100%", border: "1.5px solid #e2e8f0", borderRadius: 8, padding: "10px 12px", font: "inherit", fontWeight: 700 }}
-            />
-          )}
-
-          {block.type === "image" && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <label className="image-upload-button" style={{ cursor: "pointer" }}>
-                <Image size={14} /> {block.url ? "Đổi ảnh" : "Tải ảnh lên"}
-                <input type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => uploadImage(idx, e.target.files?.[0])} />
-              </label>
-              {block.url && (
-                <img src={block.url} alt="preview" className="block-image-preview" />
-              )}
-              <input
-                value={block.caption}
-                onChange={(e) => update(idx, { caption: e.target.value })}
-                placeholder="Chú thích ảnh (tuỳ chọn)…"
-                style={{ border: "1.5px solid #e2e8f0", borderRadius: 8, padding: "8px 12px", font: "inherit", fontSize: 13 }}
-              />
-            </div>
-          )}
-        </div>
-      ))}
-
-      <div className="block-add-row">
-        <button type="button" className="block-add-btn" onClick={() => add(makeText)}>
-          <Type size={13} /> + Thêm đoạn văn
-        </button>
-        <button type="button" className="block-add-btn" onClick={() => add(makeHeading)}>
-          <Type size={13} /> + Tiêu đề mục
-        </button>
-        <button type="button" className="block-add-btn" onClick={() => add(makeImage)}>
-          <Image size={13} /> + Hình ảnh
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/* ── Empty form ── */
 const emptyForm = () => ({
   title: "",
   blocks: [makeText()],
@@ -135,6 +35,8 @@ export default function BlogManager() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [search, setSearch] = useState("");
+  const [filterStatus, setFilterStatus] = useState("all");
 
   const load = () =>
     fetch("/api/posts", { credentials: "include" })
@@ -163,25 +65,15 @@ export default function BlogManager() {
   const edit = (post) => {
     setError("");
     setForm({
-      title: post.title,
+      title: post.title || "",
       blocks: stringToBlocks(post.content),
       excerpt: post.excerpt || "",
       thumbnail: post.thumbnail || "",
-      status: post.status,
+      status: post.status || "draft",
     });
     setEditingId(post.id);
     setPreview(false);
     setOpen(true);
-  };
-
-  const uploadThumbnail = async (file) => {
-    if (!file) return;
-    const data = new FormData();
-    data.append("file", file);
-    const res = await fetch("/api/media", { method: "POST", credentials: "include", body: data });
-    const body = await res.json();
-    if (res.ok) setForm((v) => ({ ...v, thumbnail: body.data.url }));
-    else alert("Lỗi: " + (body.error || ""));
   };
 
   const submit = async (e) => {
@@ -217,164 +109,336 @@ export default function BlogManager() {
   };
 
   const remove = async (id) => {
-    if (!window.confirm("Xóa bài viết này?")) return;
+    if (!window.confirm("Xác nhận xóa bài viết này?")) return;
     const res = await fetch(`/api/posts/${id}`, { method: "DELETE", credentials: "include" });
     if (!res.ok) { setError("Không thể xóa bài viết."); return; }
     load();
   };
 
+  const filteredPosts = useMemo(() => {
+    return posts.filter((p) => {
+      const matchStatus = filterStatus === "all" || p.status === filterStatus;
+      const q = search.toLowerCase().trim();
+      const matchSearch =
+        !q ||
+        p.title?.toLowerCase().includes(q) ||
+        p.excerpt?.toLowerCase().includes(q);
+      return matchStatus && matchSearch;
+    });
+  }, [posts, search, filterStatus]);
+
+  const wordCount = useMemo(() => {
+    return form.blocks
+      .filter((b) => b.type === "text" || b.type === "heading")
+      .reduce((acc, b) => acc + (b.content || "").split(/\s+/).filter(Boolean).length, 0);
+  }, [form.blocks]);
+
   return (
     <div>
+      {/* ── Toolbar ── */}
       <div className="admin-toolbar">
-        <h2 className="admin-section-title">Blog của tôi ({posts.length})</h2>
-        <button className="btn-primary admin-add" onClick={create}>
-          <Plus size={17} /> Viết bài
-        </button>
+        <div>
+          <h2 className="admin-section-title">
+            <PenSquare size={22} style={{ color: "var(--admin-accent)" }} />
+            Blog cá nhân ({filteredPosts.length})
+          </h2>
+          <p className="admin-toolbar-note">
+            Soạn thảo và đăng tải các bài chia sẻ công nghệ, kinh nghiệm lập trình trên blog của bạn.
+          </p>
+        </div>
+
+        <div className="admin-toolbar-right">
+          <div className="admin-search">
+            <Search size={15} />
+            <input aria-label="Tìm bài blog"
+              placeholder="Tìm theo tiêu đề bài viết…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            {search && (
+              <button
+                type="button"
+                className="admin-search-clear"
+                onClick={() => setSearch("")}
+                title="Xóa tìm kiếm"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+
+          <select
+            className="admin-select"
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+          >
+            <option value="all">Tất cả trạng thái</option>
+            <option value="published">Đang công khai</option>
+            <option value="draft">Bản nháp</option>
+          </select>
+
+          <button className="btn-primary admin-add" onClick={create}>
+            <Plus size={17} /> Viết bài mới
+          </button>
+        </div>
       </div>
 
-      {error && <p className="form-error" style={{ marginBottom: 16 }}>{error}</p>}
+      {error && !open && <p className="form-error" style={{ marginBottom: 16 }}>{error}</p>}
 
-      {/* Editor Modal */}
-      {open && (
-        <div className="admin-modal-backdrop" onMouseDown={() => setOpen(false)}>
-          <form
-            className="admin-form admin-modal"
-            onSubmit={submit}
-            onMouseDown={(e) => e.stopPropagation()}
-            style={{ maxWidth: 820 }}
-          >
-            <div className="admin-form-header">
-              <h3>{editingId ? "Chỉnh sửa bài viết" : "Viết bài mới"}</h3>
-              <div style={{ display: "flex", gap: 8 }}>
-                <button
-                  type="button"
-                  className="icon-btn"
-                  title={preview ? "Ẩn xem trước" : "Xem trước"}
-                  onClick={() => setPreview((v) => !v)}
-                >
-                  {preview ? <EyeOff size={15} /> : <Eye size={15} />}
-                </button>
-                <button type="button" className="icon-btn" onClick={() => setOpen(false)}>
-                  <X size={17} />
-                </button>
-              </div>
-            </div>
+      {/* ── Modal Dialog with Sticky Header & Footer ── */}
+      <AdminModal
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        title={editingId ? "Chỉnh sửa bài viết blog" : "Soạn thảo bài viết mới"}
+        subtitle={`Ước tính: ~${wordCount} từ · Khoảng ${Math.max(1, Math.round(wordCount / 200))} phút đọc.`}
+        onSubmit={submit}
+        saving={saving}
+        submitText={editingId ? "Lưu thay đổi" : "Xuất bản bài viết"}
+        maxWidth={880}
+      >
+        {error && <p className="form-error" style={{ marginBottom: 16 }}>{error}</p>}
 
-            {error && <p className="form-error" style={{ marginBottom: 14 }}>{error}</p>}
+        <div className="admin-form-grid">
+          <label className="admin-form-full">
+            <span>Tiêu đề bài viết <span className="required-star">*</span></span>
+            <input
+              required
+              value={form.title}
+              onChange={update("title")}
+              placeholder="Nhập tiêu đề ấn tượng và rõ ràng…"
+              style={{ fontSize: 15, fontWeight: 600 }}
+            />
+          </label>
 
-            <div className="admin-form-grid">
-              <label className="admin-form-full">
-                Tiêu đề bài viết
-                <input required value={form.title} onChange={update("title")} placeholder="Tiêu đề hấp dẫn…" />
-              </label>
+          <label className="admin-form-full">
+            <span>Tóm tắt bài viết (Excerpt)</span>
+            <textarea
+              rows={2}
+              value={form.excerpt}
+              onChange={update("excerpt")}
+              placeholder="Tóm tắt ngắn gọn nội dung hiển thị trong danh sách…"
+            />
+          </label>
 
-              <label className="admin-form-full">
-                Tóm tắt (excerpt)
-                <textarea rows={2} value={form.excerpt} onChange={update("excerpt")} placeholder="Mô tả ngắn hiển thị ở trang danh sách…" />
-              </label>
+          <div className="admin-form-full block-image-fields">
+            <ImageUpload
+              label="Tải ảnh bìa"
+              value={form.thumbnail}
+              onChange={(thumbnail) => setForm((current) => ({ ...current, thumbnail }))}
+            />
+            <label>
+              Liên kết ảnh bìa
+              <input type="text" value={form.thumbnail || ""} onChange={update("thumbnail")} />
+            </label>
+          </div>
 
-              <label>
-                Ảnh bìa (thumbnail)
-                <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 4 }}>
-                  <label className="image-upload-button" style={{ cursor: "pointer" }}>
-                    <Image size={13} /> Tải ảnh bìa
-                    <input type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => uploadThumbnail(e.target.files?.[0])} />
-                  </label>
-                  {form.thumbnail && (
-                    <img src={form.thumbnail} alt="thumb" style={{ height: 44, borderRadius: 6, objectFit: "cover" }} />
-                  )}
-                </div>
-              </label>
-
-              <label>
-                Trạng thái
-                <select value={form.status} onChange={update("status")}>
-                  <option value="draft">Bản nháp</option>
-                  <option value="published">Công khai</option>
-                </select>
-              </label>
-            </div>
-
-            {/* Block Editor */}
-            <div style={{ marginTop: 20, borderTop: "1px solid #f1f5f9", paddingTop: 20 }}>
-              <div style={{ fontSize: 13, fontWeight: 800, color: "#475569", marginBottom: 8 }}>
-                NỘI DUNG BÀI VIẾT
-              </div>
-              {!preview ? (
-                <BlockEditor blocks={form.blocks} onChange={(blocks) => setForm((v) => ({ ...v, blocks }))} />
-              ) : (
-                <div style={{ border: "1.5px solid #e2e8f0", borderRadius: 10, padding: 20, background: "#fafafa" }}>
-                  <p style={{ color: "#94a3b8", fontSize: 12, marginBottom: 16 }}>Xem trước nội dung:</p>
-                  {form.blocks.map((b, idx) => {
-                    if (b.type === "heading") return <h2 key={idx} style={{ fontFamily: "'Plus Jakarta Sans',sans-serif", fontWeight: 700, fontSize: 22, margin: "24px 0 12px" }}>{b.content}</h2>;
-                    if (b.type === "image") return (
-                      <div key={idx} style={{ margin: "16px 0", borderRadius: 10, overflow: "hidden" }}>
-                        {b.url && <img src={b.url} alt={b.caption} style={{ width: "100%", objectFit: "cover" }} />}
-                        {b.caption && <p style={{ background: "#f8fafc", padding: "8px 14px", fontSize: 13, color: "#64748b", fontStyle: "italic" }}>{b.caption}</p>}
-                      </div>
-                    );
-                    return <p key={idx} style={{ fontSize: 15.5, lineHeight: 1.85, color: "#1e293b", whiteSpace: "pre-line", marginBottom: 16 }}>{b.content}</p>;
-                  })}
-                </div>
-              )}
-            </div>
-
-            <button className="btn-primary admin-add" style={{ marginTop: 20 }} disabled={saving}>
-              {saving ? "Đang lưu…" : "Lưu bài viết"}
-            </button>
-          </form>
+          <label>
+            <span>Trạng thái bài viết</span>
+            <select value={form.status} onChange={update("status")}>
+              <option value="draft">Bản nháp (Lưu riêng)</option>
+              <option value="published">Công khai (Hiển thị)</option>
+            </select>
+          </label>
         </div>
-      )}
 
-      {/* Table */}
+        {/* ── Content Blocks Section with Preview Toggle ── */}
+        <div style={{ marginTop: 24, borderTop: "1px solid var(--admin-border)", paddingTop: 20 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+            <div>
+              <h4 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: "var(--admin-ink)" }}>
+                NỘI DUNG BÀI VIẾT
+              </h4>
+              <p style={{ margin: "2px 0 0", fontSize: 12.5, color: "var(--admin-muted)" }}>
+                Tạo các đoạn văn, tiêu đề mục hoặc hình ảnh. Kéo đổi thứ tự hoặc nhân bản dễ dàng.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="btn-secondary"
+              style={{ fontSize: 12.5, padding: "6px 12px", height: 34 }}
+              onClick={() => setPreview((v) => !v)}
+            >
+              {preview ? <EyeOff size={14} /> : <Eye size={14} />}
+              <span>{preview ? "Quay lại soạn thảo" : "Xem trước bài viết"}</span>
+            </button>
+          </div>
+
+          {!preview ? (
+            <AdminBlockEditor
+              blocks={form.blocks}
+              onChange={(blocks) => setForm((v) => ({ ...v, blocks }))}
+            />
+          ) : (
+            <div
+              style={{
+                border: "1.5px solid var(--admin-border)",
+                borderRadius: 12,
+                padding: "24px 28px",
+                background: "#ffffff",
+                boxShadow: "0 1px 3px rgba(0,0,0,0.03)",
+              }}
+            >
+              <h1 style={{ fontSize: 24, fontWeight: 800, margin: "0 0 16px", color: "var(--admin-ink)" }}>
+                {form.title || "Chưa có tiêu đề bài viết"}
+              </h1>
+              {form.excerpt && (
+                <p style={{ fontSize: 15, fontStyle: "italic", color: "var(--admin-muted)", margin: "0 0 20px" }}>
+                  {form.excerpt}
+                </p>
+              )}
+              {form.blocks.map((b, idx) => {
+                if (b.type === "heading") {
+                  return (
+                    <h2
+                      key={idx}
+                      style={{
+                        fontWeight: 700,
+                        fontSize: 19,
+                        margin: "24px 0 10px",
+                        color: "var(--admin-ink)",
+                      }}
+                    >
+                      {b.content}
+                    </h2>
+                  );
+                }
+                if (b.type === "image") {
+                  return (
+                    <div key={idx} style={{ margin: "18px 0", borderRadius: 10, overflow: "hidden" }}>
+                      {b.url && (
+                        <img
+                          src={b.url}
+                          alt={b.caption || ""}
+                          style={{ width: "100%", maxHeight: 380, objectFit: "cover", borderRadius: 8 }}
+                        />
+                      )}
+                      {b.caption && (
+                        <p
+                          style={{
+                            background: "var(--admin-surface-subtle)",
+                            padding: "8px 14px",
+                            fontSize: 13,
+                            color: "var(--admin-muted)",
+                            fontStyle: "italic",
+                            margin: "6px 0 0",
+                            borderRadius: 6,
+                          }}
+                        >
+                          {b.caption}
+                        </p>
+                      )}
+                    </div>
+                  );
+                }
+                return (
+                  <p
+                    key={idx}
+                    style={{
+                      fontSize: 15,
+                      lineHeight: 1.8,
+                      color: "var(--admin-ink-soft)",
+                      whiteSpace: "pre-line",
+                      marginBottom: 16,
+                    }}
+                  >
+                    {b.content}
+                  </p>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </AdminModal>
+
+      {/* ── Table ── */}
       <div className="admin-table-wrap">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Bài viết</th>
-              <th>Trạng thái</th>
-              <th>Ngày tạo</th>
-              <th></th>
+        <table className="admin-table admin-mobile-list" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">Bài viết</th>
+              <th role="columnheader" scope="col">Trạng thái</th>
+              <th role="columnheader" scope="col">Thời gian tạo</th>
+              <th role="columnheader" scope="col" style={{ textAlign: "right" }}>Thao tác</th>
             </tr>
           </thead>
-          <tbody>
-            {posts.map((post) => (
-              <tr key={post.id}>
-                <td>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <tbody role="rowgroup">
+            {filteredPosts.map((post) => (
+              <tr role="row" key={post.id}>
+                <td role="cell" data-label="Bài viết">
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     {post.thumbnail ? (
-                      <img src={post.thumbnail} alt="" style={{ width: 44, height: 32, objectFit: "cover", borderRadius: 6, flexShrink: 0 }} />
+                      <img
+                        src={post.thumbnail}
+                        alt=""
+                        style={{
+                          width: 48,
+                          height: 34,
+                          objectFit: "cover",
+                          borderRadius: 7,
+                          flexShrink: 0,
+                          border: "1px solid var(--admin-border)",
+                        }}
+                      />
                     ) : (
-                      <div className="admin-table-icon"><FileText size={15} /></div>
+                      <div className="admin-table-icon">
+                        <FileText size={16} />
+                      </div>
                     )}
                     <div>
                       <div className="admin-table-name">{post.title}</div>
-                      {post.excerpt && <div className="admin-table-sub" style={{ maxWidth: 300 }}>{post.excerpt.slice(0, 60)}…</div>}
+                      {post.excerpt && (
+                        <div className="admin-table-sub">
+                          {post.excerpt.slice(0, 80)}…
+                        </div>
+                      )}
                     </div>
                   </div>
                 </td>
-                <td>
-                  <span className={`status-pill ${post.status === "published" ? "status-pill-published" : "status-pill-draft"}`}>
-                    {post.status === "published" ? "Công khai" : "Nháp"}
+                <td role="cell" data-label="Trạng thái">
+                  <span
+                    className={`status-pill ${
+                      post.status === "published"
+                        ? "status-pill-published"
+                        : "status-pill-draft"
+                    }`}
+                  >
+                    {post.status === "published" ? "Đang công khai" : "Bản nháp"}
                   </span>
                 </td>
-                <td style={{ color: "#94a3b8", fontSize: 13 }}>
-                  {new Date(post.created_at).toLocaleDateString("vi-VN")}
+                <td role="cell" data-label="Thời gian tạo" style={{ color: "var(--admin-muted)", fontSize: 13 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                    <Clock size={13} />
+                    {new Date(post.created_at).toLocaleDateString("vi-VN")}
+                  </div>
                 </td>
-                <td className="admin-actions">
-                  <button className="icon-btn" title="Sửa" onClick={() => edit(post)}>
-                    <Pencil size={15} />
-                  </button>
-                  <button className="icon-btn icon-danger" title="Xóa" onClick={() => remove(post.id)}>
-                    <Trash2 size={15} />
-                  </button>
+                <td role="cell" data-label="Thao tác">
+                  <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={() => edit(post)}
+                      title="Chỉnh sửa bài viết"
+                    >
+                      <Pencil size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn icon-danger"
+                      onClick={() => remove(post.id)}
+                      title="Xóa bài viết"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
-            {!posts.length && (
-              <tr>
-                <td colSpan="4" className="admin-table-empty">
-                  Chưa có bài viết nào. Bắt đầu viết ngay!
+            {!filteredPosts.length && (
+              <tr role="row">
+                <td role="cell" colSpan="4" className="admin-table-empty">
+                  {search
+                    ? "Không tìm thấy bài viết nào phù hợp."
+                    : "Chưa có bài viết blog nào. Hãy bấm 'Viết bài mới' để bắt đầu chia sẻ!"}
                 </td>
               </tr>
             )}

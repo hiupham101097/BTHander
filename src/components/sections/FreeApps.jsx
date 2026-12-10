@@ -1,51 +1,16 @@
-import React, { useRef } from "react";
-import { ArrowUpRight, Download, LayoutGrid, Sparkles, Terminal, Cpu, ShieldCheck } from "lucide-react";
-import Reveal from "../ui/Reveal.jsx";
+import React from "react";
+import { ArrowUpRight, Download, LayoutGrid, Sparkles } from "lucide-react";
+import ApiListState from "../ui/ApiListState.jsx";
 import useApiList from "../../hooks/useApiList.js";
 
-const DEFAULT_LAB_APPS = [
-  {
-    name: "CAD Mesh Inspector & Convert",
-    desc: "Tiện ích kiểm tra lỗi lưới polygon và tính toán khối lượng vật liệu file STL/STEP phục vụ gia công 3D.",
-    specifications: ["Browser WebAssembly", "Độ chính xác cao", "Bảo mật cục bộ"],
-    icon: Cpu,
-  },
-  {
-    name: "Network & Web Performance Benchmark",
-    desc: "Công cụ đo lường tốc độ phản hồi máy chủ, Core Web Vitals và phát hiện tài nguyên thắt nút cổ chai.",
-    specifications: ["Lighthouse Engine", "Phân tích Real-time", "Tối ưu nén"],
-    icon: Terminal,
-  },
-  {
-    name: "BThander Security Token Generator",
-    desc: "Bộ tạo khóa định danh mật mã học và kiểm tra độ mạnh của chuỗi xác thực API phân tán.",
-    specifications: ["Chuẩn SHA-256", "Không lưu dữ liệu", "Mã nguồn mở"],
-    icon: ShieldCheck,
-  },
-];
-
-function AppCard({ app, index }) {
-  const cardRef = useRef(null);
+function AppCard({ app }) {
   const Icon = app.icon || Sparkles;
 
-  const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    cardRef.current.style.setProperty("--mouse-x", `${x}px`);
-    cardRef.current.style.setProperty("--mouse-y", `${y}px`);
-  };
-
   return (
-    <Reveal delay={(index % 6) * 70} className="app-card-cell">
+    <div className="app-card-cell">
       <article
-        ref={cardRef}
-        onMouseMove={handleMouseMove}
         className="free-app-card spotlight-card"
       >
-        <div className="card-spotlight-glow" />
-
         <div className="free-app-top-row">
           <div className="free-app-icon-wrapper">
             <Icon size={22} />
@@ -78,57 +43,57 @@ function AppCard({ app, index }) {
             target={app.app_url ? "_blank" : undefined}
             rel={app.app_url ? "noreferrer" : undefined}
             className="free-app-action-link"
-            aria-label={`Trải nghiệm ${app.name}`}
+            aria-label={app.app_url ? `Trải nghiệm ${app.name}` : `Liên hệ về ${app.name}`}
           >
-            <span>Sử dụng ngay</span>
+            <span>{app.app_url ? "Sử dụng ngay" : "Hỏi về ứng dụng"}</span>
             <ArrowUpRight size={16} />
           </a>
         </div>
       </article>
-    </Reveal>
+    </div>
   );
 }
 
 export default function FreeApps() {
-  const { data: products } = useApiList("/api/products");
-  const apiApps = (products || []).filter((item) => item.product_type === "trial");
-  const displayApps = apiApps.length > 0 ? apiApps : DEFAULT_LAB_APPS;
+  const { data: products, state, retry } = useApiList("/api/products");
+  const apps = products.filter((item) => item.product_type === "trial");
 
   return (
     <section className="section free-apps-section" id="free-apps" aria-label="Ứng dụng miễn phí">
       <div className="wrap">
         <div className="free-apps-spacious-head">
           <div>
-            <Reveal>
-              <div className="section-eyebrow-box">
-                <span className="eyebrow-tag">CÔNG CỤ TIỆN ÍCH</span>
-                <span className="eyebrow-id">{"// UTILITIES.03"}</span>
-              </div>
-              <h2 className="section-title">
-                Ứng dụng &amp; Tiện ích <span className="shimmer-text">từ BThander.</span>
-              </h2>
+            <div>
+              <h2 className="section-title">Ứng dụng và tiện ích miễn phí</h2>
               <p className="section-sub">
                 Các giải pháp phần mềm và công cụ thực nghiệm được xây dựng từ nhu cầu tối ưu hóa công việc kỹ thuật hằng ngày.
               </p>
-            </Reveal>
+            </div>
           </div>
 
-          <Reveal delay={120}>
+          {state === "ready" && apps.length > 0 && (
             <div className="free-apps-counter-badge">
               <LayoutGrid size={18} />
               <div>
-                <strong>{displayApps.length}</strong>
-                <span>TIỆN ÍCH SẴN CÓ</span>
+                <strong>{apps.length}</strong>
+                <span>TIỆN ÍCH</span>
               </div>
             </div>
-          </Reveal>
+          )}
         </div>
 
-        <div className="free-apps-spacious-grid">
-          {displayApps.map((app, index) => (
-            <AppCard key={app.id || app.name} app={app} index={index} />
-          ))}
-        </div>
+        <ApiListState
+          state={state}
+          retry={retry}
+          subject="danh sách tiện ích"
+          empty="Chưa có tiện ích công khai."
+          hasItems={apps.length > 0}
+        />
+        {state === "ready" && apps.length > 0 && (
+          <div className="free-apps-spacious-grid">
+            {apps.map((app) => <AppCard key={app.id} app={app} />)}
+          </div>
+        )}
       </div>
     </section>
   );
