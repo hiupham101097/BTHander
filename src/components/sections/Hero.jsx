@@ -1,14 +1,14 @@
-import React from "react";
+﻿import React from "react";
+import { Link } from "react-router-dom";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Code2, Cpu, Gamepad2, Smartphone } from "lucide-react";
 import ResponsiveImage from "../ui/ResponsiveImage.jsx";
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  CheckCircle2,
-  Code2,
-  Cpu,
-  Gamepad2,
-  Smartphone,
-} from "lucide-react";
+
+const capabilities = [
+  { href: "#web-cloud", label: "Web & Cloud", icon: Code2 },
+  { href: "#mobile-apps", label: "Ứng dụng di động", icon: Smartphone },
+  { href: "#game-3d", label: "Game & 3D", icon: Gamepad2 },
+  { href: "#engineering", label: "Cơ khí & CAD", icon: Cpu },
+];
 
 export default function Hero() {
   return (
@@ -16,83 +16,45 @@ export default function Hero() {
       <div className="wrap">
         <div className="hero-two-col-grid">
           <div className="hero-left-column">
-            <p className="hero-kicker">Phần mềm &amp; kỹ thuật chế tạo</p>
-
-            <div>
-              <h1 className="hero-grand-title">
-                Biến ý tưởng kỹ thuật thành{" "}
-                <span className="shimmer-text">sản phẩm thật.</span>
-              </h1>
-            </div>
-
-            <div>
-              <p className="hero-grand-lead">
-                BThander phát triển hệ thống web, ứng dụng di động và game, đồng thời thiết kế bản vẽ CAD cho các dự án chế tạo máy.
-              </p>
-            </div>
-
+            <h1 className="hero-grand-title">
+              Phần mềm và <span>thiết kế máy.</span>
+            </h1>
+            <p className="hero-grand-lead">
+              Từ hệ thống web, ứng dụng di động và game đến bản vẽ CAD phục vụ gia công và lắp ráp.
+            </p>
             <div className="hero-cta-group">
-                <a className="btn-primary shiny-btn" href="#contact">
-                  <span className="btn-inner-text">
-                    Bắt đầu dự án <ArrowUpRight size={17} />
-                  </span>
-                </a>
-                <a className="btn-ghost shiny-ghost-btn" href="#projects">
-                  Xem dự án <ArrowDownRight size={16} />
-                </a>
+              <Link className="btn-primary hero-primary" to="/#contact">
+                Trao đổi dự án <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+              <Link className="btn-ghost hero-secondary" to="/#projects">
+                Xem dự án <ArrowDownRight size={17} aria-hidden="true" />
+              </Link>
             </div>
-
-            <div>
-              <div className="hero-trust-strip">
-                <div className="trust-strip-item">
-                  <CheckCircle2 size={15} className="trust-icon" />
-                  <span>Mã nguồn &amp; CAD bàn giao 100%</span>
-                </div>
-                <div className="trust-divider" />
-                <div className="trust-strip-item">
-                  <CheckCircle2 size={15} className="trust-icon" />
-                  <span>Chuẩn công nghiệp</span>
-                </div>
-                <div className="trust-divider" />
-                <div className="trust-strip-item">
-                  <CheckCircle2 size={15} className="trust-icon" />
-                  <span>Bảo hành dài hạn</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="hero-capability-row" aria-label="Chuyên môn">
-                <a href="#web-cloud" className="capability-tag">
-                  <Code2 size={14} /> <span>Web &amp; Cloud</span>
-                </a>
-                <a href="#mobile-apps" className="capability-tag">
-                  <Smartphone size={14} /> <span>Mobile Apps</span>
-                </a>
-                <a href="#game-3d" className="capability-tag">
-                  <Gamepad2 size={14} /> <span>Game &amp; 3D</span>
-                </a>
-                <a href="#engineering" className="capability-tag">
-                  <Cpu size={14} /> <span>Cơ điện tử</span>
-                </a>
-            </div>
+            <p className="hero-handover"><Check size={17} aria-hidden="true" /> Bàn giao mã nguồn, hồ sơ CAD và hỗ trợ bảo hành</p>
           </div>
 
-          <div className="hero-right-column">
-            <figure className="hero-stage-container">
-              <div className="hero-showcase-stage">
-                <ResponsiveImage
-                  src="/images/hero-tech-lab.png"
-                  sizes="(max-width: 570px) calc(100vw - 32px), (max-width: 992px) 520px, 44vw"
-                  loading="eager"
-                  fetchPriority="high"
-                  className="hero-stage-img"
-                  alt="Cánh tay robot bên cạnh mô hình thiết kế kỹ thuật số"
-                />
-              </div>
-              <figcaption>Minh họa thiết kế và mô phỏng kỹ thuật</figcaption>
-            </figure>
-          </div>
+          <figure className="hero-stage-container">
+            <div className="hero-showcase-stage">
+              <ResponsiveImage
+                src="/images/hero-engineering-studio.webp"
+                sizes="(max-width: 780px) calc(100vw - 40px), (max-width: 1220px) 53vw, 660px"
+                loading="eager"
+                fetchPriority="high"
+                className="hero-stage-img"
+                alt="Cánh tay robot và chi tiết cơ khí trên bàn thiết kế CAD"
+              />
+            </div>
+            <figcaption>Minh họa mô phỏng và chế tạo cơ khí</figcaption>
+          </figure>
         </div>
+
+        <nav className="hero-capability-row" aria-label="Chuyên môn">
+          {capabilities.map(({ href, label, icon: Icon }) => (
+              <Link key={href} to={`/${href}`} className="capability-tag">
+              <Icon size={19} aria-hidden="true" /> <span>{label}</span> <ArrowRight size={15} className="capability-arrow" aria-hidden="true" />
+              </Link>
+          ))}
+        </nav>
       </div>
     </header>
   );

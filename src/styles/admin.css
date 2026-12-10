@@ -1,7 +1,6 @@
 /* ==========================================================================
    BTHANDER ADMIN DESIGN SYSTEM
    Precision Software Lab - Modern Operations Console
-   Unified Typography: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif
    ========================================================================== */
 
 /* ── Typography & Global Reset for Admin Shell ── */
@@ -10,7 +9,7 @@
 .admin-shell *::before,
 .admin-shell *::after {
   box-sizing: border-box;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+  font-family: var(--font-ui) !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -52,27 +51,27 @@
 /* ── Design Tokens ── */
 .admin-shell {
   color-scheme: light;
-  --admin-bg: #f4f7fa;
+  --admin-bg: #f5f7fb;
   --admin-surface: #ffffff;
   --admin-surface-subtle: #f1f5f9;
   --admin-surface-hover: #f8fafc;
   --admin-border: #e2e8f0;
   --admin-border-strong: #cbd5e1;
-  --admin-border-focus: #086a9c;
+  --admin-border-focus: #255cbd;
   --admin-ink: #0f172a;
   --admin-ink-soft: #334155;
   --admin-muted: #64748b;
   --admin-faint: #5b6d81;
-  --admin-accent: #075b93;
-  --admin-accent-hover: #074875;
+  --admin-accent: #164aa8;
+  --admin-accent-hover: #133d89;
   --admin-accent-subtle: #eaf3f9;
-  --admin-accent-gradient: linear-gradient(135deg, #075b93, #086b76);
+  --admin-accent-gradient: #164aa8;
   --admin-danger: #dc2626;
   --admin-danger-hover: #b91c1c;
   --admin-danger-subtle: #fef2f2;
   --admin-success: #16a34a;
   --admin-warning: #d97706;
-  --admin-sidebar-bg: #10283c;
+  --admin-sidebar-bg: #142438;
   --admin-sidebar-surface: #16354e;
   --admin-sidebar-border: rgba(255, 255, 255, 0.08);
 
@@ -1177,8 +1176,8 @@
   width: 100%;
   min-width: 0;
   min-height: 42px;
-  padding: 9px 13px;
-  border: 1.5px solid var(--admin-border-strong);
+  padding: 10px 13px;
+  border: 1px solid var(--admin-border-strong);
   border-radius: 9px;
   background: var(--admin-surface);
   color: var(--admin-ink);
@@ -1273,15 +1272,17 @@
   border: 1px solid rgba(255, 255, 255, 0.3);
   box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28);
   overflow: hidden;
-  animation: adminModalSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: adminModalSlideUp 180ms ease-out;
 }
 
 @keyframes adminModalSlideUp {
   from {
-    transform: translateY(12px) scale(0.98);
+    opacity: .92;
+    transform: translateY(5px);
   }
   to {
-    transform: translateY(0) scale(1);
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

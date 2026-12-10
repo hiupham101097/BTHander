@@ -369,7 +369,7 @@ export default function ProjectsManager() {
               required
               value={form.name}
               onChange={handleFieldChange("name")}
-              placeholder="VD: Cổng thanh toán BThander Pay"
+              placeholder="VD: Cổng thanh toán"
             />
           </label>
 
@@ -388,7 +388,7 @@ export default function ProjectsManager() {
               required
               value={form.languages}
               onChange={handleFieldChange("languages")}
-              placeholder="VD: React, Node.js, Flutter, PostgreSQL"
+              placeholder="VD: React, Node.js, Flutter"
             />
             <span className="admin-field-hint">Phân cách nhau bởi dấu phẩy</span>
           </label>

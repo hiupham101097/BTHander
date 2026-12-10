@@ -17,6 +17,12 @@
     "width": 1536,
     "height": 1024
   },
+  "/images/hero-engineering-studio.webp": {
+    "src": "/images/optimized/hero-engineering-studio-1200.webp",
+    "srcSet": "/images/optimized/hero-engineering-studio-480.webp 480w, /images/optimized/hero-engineering-studio-800.webp 800w, /images/optimized/hero-engineering-studio-1200.webp 1200w",
+    "width": 1200,
+    "height": 800
+  },
   "/images/hero-tech-lab.png": {
     "src": "/images/optimized/hero-tech-lab-1200.webp",
     "srcSet": "/images/optimized/hero-tech-lab-480.webp 480w, /images/optimized/hero-tech-lab-800.webp 800w, /images/optimized/hero-tech-lab-1200.webp 1200w",

@@ -1,13 +1,16 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import ResponsiveImage from "../ui/ResponsiveImage.jsx";
 import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { SALE_PRODUCTS } from "../../constants/data.js";
+import { contactLink } from "../../constants/contact.js";
 
 const serviceVisuals = [
   "/images/service-freelance-software.png",
   "/images/service-machine-cad.png",
   "/images/service-technical-consulting.png",
 ];
+const serviceDomains = ["web", "cad", "consulting"];
 
 function ServiceCard({ p, i }) {
 
@@ -45,10 +48,10 @@ function ServiceCard({ p, i }) {
               <small>Chi phí</small>
               <span className="prod-price">{p.price}</span>
             </div>
-            <a className="prod-link" href="#contact" aria-label={`Trao đổi về ${p.name}`}>
+            <Link className="prod-link" to={contactLink(serviceDomains[i])} aria-label={`Trao đổi về ${p.name}`}>
               <span>Trao đổi</span>
               <ArrowRight size={16} />
-            </a>
+            </Link>
           </div>
         </div>
       </article>
@@ -69,10 +72,10 @@ export default function Products() {
               <p>
                 Từ phần mềm ứng dụng đến thiết kế cơ khí chính xác, chúng tôi tham gia với phạm vi rành mạch, bảo mật và kết quả thực thi được ngay.
               </p>
-              <a href="#contact" className="services-cta-link">
+              <Link to={contactLink()} className="services-cta-link">
                 <span>Nhận phân tích &amp; báo giá</span>
                 <ArrowUpRight size={16} />
-              </a>
+              </Link>
             </div>
           </div>
         </div>

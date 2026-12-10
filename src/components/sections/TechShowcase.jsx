@@ -1,11 +1,14 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import ResponsiveImage from "../ui/ResponsiveImage.jsx";
 import { ArrowUpRight, Gamepad2, MonitorSmartphone, Smartphone, Wrench } from "lucide-react";
+import { contactLink } from "../../constants/contact.js";
 
 const showcase = [
   {
     icon: Smartphone,
     id: "mobile-apps",
+    domain: "mobile",
     title: "Ứng dụng di động đa nền tảng",
     description: "Lập trình ứng dụng iOS, Android và React Native / Flutter với trải nghiệm mượt mà, tối ưu hiệu năng 60fps và kiến trúc mở rộng linh hoạt.",
     image: "/images/mobile-development.png",
@@ -13,6 +16,7 @@ const showcase = [
   {
     icon: MonitorSmartphone,
     id: "web-cloud",
+    domain: "web",
     title: "Hệ thống web và nền tảng doanh nghiệp",
     description: "Xây dựng dashboard quản trị nội bộ, web app chuyên sâu và landing page tốc độ cao, chuẩn bảo mật phân tán và tối ưu SEO bền vững.",
     image: "/images/management-website.png",
@@ -20,6 +24,7 @@ const showcase = [
   {
     icon: Gamepad2,
     id: "game-3d",
+    domain: "game",
     title: "Game và trải nghiệm tương tác 3D",
     description: "Phát triển gameplay, thế giới số tương tác và các sản phẩm đồ họa kỹ thuật cao với bản sắc thiết kế độc bản và công nghệ hiện đại.",
     image: "/images/game-development.png",
@@ -27,6 +32,7 @@ const showcase = [
   {
     icon: Wrench,
     id: "engineering",
+    domain: "cad",
     title: "Thiết kế bản vẽ và chế tạo máy",
     description: "Từ mô hình 3D, bản vẽ kỹ thuật chi tiết CAD/CAM đến giải pháp máy móc cơ điện tử có thể gia công, chế tạo và vận hành thực tế.",
     image: "/images/ai-machine-engineering.png",
@@ -47,10 +53,10 @@ function CapabilityCard({ item }) {
         </div>
 
         <div className="tech-card-footer">
-          <a href="#contact" className="tech-card-action" aria-label={`Trao đổi giải pháp về ${item.title}`}>
+          <Link to={contactLink(item.domain)} className="tech-card-action" aria-label={`Trao đổi giải pháp về ${item.title}`}>
             <span>Trao đổi giải pháp</span>
             <ArrowUpRight size={16} />
-          </a>
+          </Link>
         </div>
       </div>
     </article>

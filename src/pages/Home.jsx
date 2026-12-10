@@ -10,16 +10,16 @@ import Contact from "../components/sections/Contact.jsx";
 
 export default function Home() {
   return (
-    <>
+    <div className="home-page">
       <Hero />
       <TechShowcase />
       <Stats />
       <Projects />
-      <FreeApps />
       <Products />
-      <Team />
       <Contact />
-    </>
+      <Team />
+      <FreeApps />
+    </div>
   );
 }
 

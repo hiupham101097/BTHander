@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { ArrowUpRight, Facebook, Mail, MapPin } from "lucide-react";
 import BrandLogo from "../ui/BrandLogo.jsx";
 
@@ -17,21 +18,21 @@ export default function Footer() {
         <div className="footer-col">
           <div className="footer-col-title">Điều hướng</div>
           <ul className="footer-nav-list">
-            <li><a href="/#projects">Dự án thực tế</a></li>
-            <li><a href="/#capabilities">Năng lực công nghệ</a></li>
-            <li><a href="/#products">Dịch vụ kỹ thuật</a></li>
-            <li><a href="/#team">Đội ngũ chuyên môn</a></li>
-            <li><a href="/#free-apps">Công cụ miễn phí</a></li>
+            <li><Link to="/#projects">Dự án thực tế</Link></li>
+            <li><Link to="/#capabilities">Năng lực công nghệ</Link></li>
+            <li><Link to="/#products">Dịch vụ kỹ thuật</Link></li>
+            <li><Link to="/#team">Đội ngũ chuyên môn</Link></li>
+            <li><Link to="/#free-apps">Công cụ miễn phí</Link></li>
           </ul>
         </div>
 
         <div className="footer-col">
           <div className="footer-col-title">Chuyên môn</div>
           <ul className="footer-nav-list">
-            <li><a href="/#web-cloud">Phần mềm quản lý &amp; Web</a></li>
-            <li><a href="/#mobile-apps">Ứng dụng di động đa nền tảng</a></li>
+            <li><Link to="/#web-cloud">Phần mềm quản lý &amp; Web</Link></li>
+            <li><Link to="/#mobile-apps">Ứng dụng di động đa nền tảng</Link></li>
             <li><a href="/#game-3d">Game &amp; Tương tác 3D</a></li>
-            <li><a href="/#engineering">Thiết kế &amp; Chế tạo máy</a></li>
+            <li><Link to="/#engineering">Thiết kế &amp; Chế tạo máy</Link></li>
           </ul>
         </div>
 
@@ -56,7 +57,7 @@ export default function Footer() {
       <div className="wrap footer-bottom-bar">
         <span>© {new Date().getFullYear()} BThander — Brave Trust Hander. Bảo lưu mọi quyền.</span>
         <div className="footer-bottom-links">
-          <a href="/#contact">Bắt đầu dự án <ArrowUpRight size={13} /></a>
+          <Link to="/#contact">Bắt đầu dự án <ArrowUpRight size={13} /></Link>
         </div>
       </div>
     </footer>

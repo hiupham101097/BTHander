@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowUpRight, ChevronDown, LogOut, Menu, Settings, UserCircle, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, LayoutDashboard, LogOut, Menu, UserCircle, X } from "lucide-react";
 import BrandLogo from "../ui/BrandLogo.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 
@@ -14,10 +14,9 @@ const NAV_ITEMS = [
 export default function Navbar() {
   const [navOpen, setNavOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const mobileTrigger = useRef(null);
   const profileTrigger = useRef(null);
-  const { user, isAdmin, logout } = useAuth();
+  const { user, isAdmin, isStaff, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const accountPath = isAdmin ? "/admin/profile" : "/account";
@@ -39,30 +38,22 @@ export default function Navbar() {
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [navOpen, menuOpen]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   const signOut = async () => {
     await logout();
     navigate("/", { replace: true });
   };
 
   return (
-    <nav className={`nav ${scrolled ? "nav-scrolled" : ""}`} aria-label="Điều hướng chính">
+    <nav className="nav" aria-label="Điều hướng chính">
       <div className="wrap nav-inner">
         <Link to="/" className="brand-link" aria-label="BThander, về trang chủ">
           <BrandLogo />
         </Link>
         <div className="nav-links">
           {NAV_ITEMS.map((item) => (
-            <a key={item.href} href={`/${item.href}`}>
+            <Link key={item.href} to={`/${item.href}`} aria-current={location.hash === item.href ? "location" : undefined}>
               {item.label}
-            </a>
+            </Link>
           ))}
         </div>
         <div className="nav-actions">
@@ -71,6 +62,7 @@ export default function Navbar() {
               <button
                 ref={profileTrigger}
                 className="profile-trigger"
+                aria-label={`Tài khoản của ${user.name || "bạn"}`}
                 onClick={() => { setNavOpen(false); setMenuOpen((value) => !value); }}
                 aria-expanded={menuOpen}
               >
@@ -83,9 +75,11 @@ export default function Navbar() {
                   <Link to={accountPath} onClick={() => setMenuOpen(false)}>
                     <UserCircle size={16} /> Hồ sơ cá nhân
                   </Link>
-                  <Link to={accountPath} onClick={() => setMenuOpen(false)}>
-                    <Settings size={16} /> Cài đặt
-                  </Link>
+                  {(isAdmin || isStaff) && (
+                    <Link to="/admin" onClick={() => setMenuOpen(false)}>
+                      <LayoutDashboard size={16} /> Bảng quản lý
+                    </Link>
+                  )}
                   <button onClick={signOut}>
                     <LogOut size={16} /> Đăng xuất
                   </button>
@@ -97,16 +91,20 @@ export default function Navbar() {
               <Link to="/login" className="nav-login">
                 Đăng nhập
               </Link>
-              <a href="/#contact" className="nav-cta">
+              <Link to="/#contact" className="nav-cta">
                 Bắt đầu dự án <ArrowUpRight size={15} />
-              </a>
+              </Link>
             </div>
           )}
+          <Link to="/#contact" className="nav-mobile-contact" onClick={() => { setNavOpen(false); setMenuOpen(false); }}>
+            Liên hệ
+          </Link>
           <button
             ref={mobileTrigger}
             className="nav-toggle"
             onClick={() => { setMenuOpen(false); setNavOpen((value) => !value); }}
             aria-expanded={navOpen}
+            aria-controls={navOpen ? "public-mobile-menu" : undefined}
             aria-label={navOpen ? "Đóng menu" : "Mở menu"}
           >
             {navOpen ? <X size={21} /> : <Menu size={21} />}
@@ -116,17 +114,17 @@ export default function Navbar() {
 
       {navOpen && (
         <>
-          <div className="mobile-overlay" onClick={() => setNavOpen(false)} />
-          <div className="mobile-menu">
+          <div className="mobile-overlay" aria-hidden="true" onClick={() => { setNavOpen(false); mobileTrigger.current?.focus(); }} />
+          <div className="mobile-menu" id="public-mobile-menu">
             <div className="mobile-menu-links">
               {NAV_ITEMS.map((item) => (
-                <a
+                <Link
                   key={item.href}
-                  href={`/${item.href}`}
+                  to={`/${item.href}`}
                   onClick={() => setNavOpen(false)}
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
               {!user ? (
                 <Link to="/login" onClick={() => setNavOpen(false)}>
@@ -138,13 +136,13 @@ export default function Navbar() {
                 </Link>
               )}
             </div>
-            <a
+            <Link
               className="mobile-menu-cta"
-              href="/#contact"
+              to="/#contact"
               onClick={() => setNavOpen(false)}
             >
               Bắt đầu dự án <ArrowUpRight size={16} />
-            </a>
+            </Link>
           </div>
         </>
       )}

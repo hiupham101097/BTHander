@@ -13,7 +13,7 @@ source = root / "public/images"
 output = source / "optimized"
 output.mkdir(exist_ok=True)
 manifest = {}
-for path in sorted(source.glob("*.png")):
+for path in sorted(file for file in source.iterdir() if file.suffix.lower() in {".png", ".webp"}):
     with Image.open(path) as original:
         img = ImageOps.exif_transpose(original)
         logo = path.stem == "bthander-logo-mark"
