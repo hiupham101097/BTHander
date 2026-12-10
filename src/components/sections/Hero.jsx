@@ -1,6 +1,7 @@
 ﻿import React from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Code2, Cpu, Gamepad2, Smartphone } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Check, Code2, Cpu, Gamepad2, Pause, Play, Smartphone } from "lucide-react";
 import ResponsiveImage from "../ui/ResponsiveImage.jsx";
 
 const capabilities = [
@@ -11,6 +12,31 @@ const capabilities = [
 ];
 
 export default function Hero() {
+  const stage = useRef(null);
+  const [visible, setVisible] = useState(true);
+  const [reduceMotion, setReduceMotion] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  const [selection, setSelection] = useState(null);
+  const playing = selection ?? !reduceMotion;
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = (event) => {
+      setReduceMotion(event.matches);
+      setSelection(null);
+    };
+    media.addEventListener("change", updatePreference);
+    return () => media.removeEventListener("change", updatePreference);
+  }, []);
+
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(stage.current);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <header className="hero-shell">
       <div className="wrap">
@@ -33,7 +59,12 @@ export default function Hero() {
             <p className="hero-handover"><Check size={17} aria-hidden="true" /> Bàn giao mã nguồn, hồ sơ CAD và hỗ trợ bảo hành</p>
           </div>
 
-          <figure className="hero-stage-container">
+          <figure
+            className="hero-stage-container"
+            ref={stage}
+            data-motion={playing && visible ? "playing" : "paused"}
+            data-motion-enabled={playing}
+          >
             <div className="hero-showcase-stage">
               <ResponsiveImage
                 src="/images/hero-engineering-studio.webp"
@@ -43,7 +74,17 @@ export default function Hero() {
                 className="hero-stage-img"
                 alt="Cánh tay robot và chi tiết cơ khí trên bàn thiết kế CAD"
               />
+              <div className="hero-stage-scan" aria-hidden="true" />
             </div>
+            <button
+              type="button"
+              className="hero-motion-toggle"
+              aria-label={playing ? "Tạm dừng hiệu ứng ảnh" : "Phát hiệu ứng ảnh"}
+              onClick={() => setSelection(!playing)}
+            >
+              {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+              {playing ? "Tạm dừng" : "Phát hiệu ứng"}
+            </button>
             <figcaption>Minh họa mô phỏng và chế tạo cơ khí</figcaption>
           </figure>
         </div>
