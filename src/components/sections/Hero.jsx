@@ -11,37 +11,26 @@ const capabilities = [
   { href: "#engineering", label: "Cơ khí & CAD", icon: Cpu },
 ];
 
-export default function Hero() {
-  const stage = useRef(null);
+export default function Hero({ playing, toggleMotion }) {
+  const hero = useRef(null);
   const [visible, setVisible] = useState(true);
-  const [reduceMotion, setReduceMotion] = useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-  const [selection, setSelection] = useState(null);
-  const playing = selection ?? !reduceMotion;
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updatePreference = (event) => {
-      setReduceMotion(event.matches);
-      setSelection(null);
-    };
-    media.addEventListener("change", updatePreference);
-    return () => media.removeEventListener("change", updatePreference);
-  }, []);
+  const motion = playing && visible ? "playing" : "paused";
 
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
-    observer.observe(stage.current);
+    observer.observe(hero.current);
     return () => observer.disconnect();
   }, []);
 
   return (
-    <header className="hero-shell">
+    <header className="hero-shell" ref={hero} data-motion={motion}>
       <div className="wrap">
         <div className="hero-two-col-grid">
           <div className="hero-left-column">
+            <div className="hero-panel-grid" aria-hidden="true">
+              <div className="circuit-track hero-track-panel"><span /></div>
+            </div>
             <h1 className="hero-grand-title">
               Phần mềm và <span>thiết kế máy.</span>
             </h1>
@@ -61,8 +50,7 @@ export default function Hero() {
 
           <figure
             className="hero-stage-container"
-            ref={stage}
-            data-motion={playing && visible ? "playing" : "paused"}
+            data-motion={motion}
             data-motion-enabled={playing}
           >
             <div className="hero-showcase-stage">
@@ -79,8 +67,8 @@ export default function Hero() {
             <button
               type="button"
               className="hero-motion-toggle"
-              aria-label={playing ? "Tạm dừng hiệu ứng ảnh" : "Phát hiệu ứng ảnh"}
-              onClick={() => setSelection(!playing)}
+              aria-label={playing ? "Tạm dừng chuyển động của nền và ảnh" : "Phát chuyển động của nền và ảnh"}
+              onClick={toggleMotion}
             >
               {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
               {playing ? "Tạm dừng" : "Phát hiệu ứng"}

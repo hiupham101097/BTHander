@@ -1,9 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Facebook, Mail, MapPin } from "lucide-react";
+import { ArrowUpRight, Facebook, Mail, MapPin, Pause, Play } from "lucide-react";
 import BrandLogo from "../ui/BrandLogo.jsx";
 
-export default function Footer() {
+export default function Footer({ motionEnabled, toggleMotion }) {
   return (
     <footer className="footer" role="contentinfo">
       <div className="wrap footer-expanded">
@@ -57,6 +57,10 @@ export default function Footer() {
       <div className="wrap footer-bottom-bar">
         <span>© {new Date().getFullYear()} BThander — Brave Trust Hander. Bảo lưu mọi quyền.</span>
         <div className="footer-bottom-links">
+          <button type="button" className="footer-motion-toggle" onClick={toggleMotion}>
+            {motionEnabled ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
+            {motionEnabled ? "Dừng nền động" : "Bật nền động"}
+          </button>
           <Link to="/#contact">Bắt đầu dự án <ArrowUpRight size={13} /></Link>
         </div>
       </div>
