@@ -15,38 +15,49 @@ import {
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
-/* ── Parse blocks (backward compatible + Markdown/plaintext support) ── */
+function parseTextBlocks(text) {
+  return text.trim().split(/\r?\n[\t ]*\r?\n|\r?\n(?=[\t ]*(?:#{1,6}|>)[\t ])/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .flatMap((part) => {
+      const [firstLine, ...rest] = part.split(/\r?\n/);
+      const heading = firstLine.match(/^#{1,6}[\t ]+(.+)$/);
+      if (heading) {
+        return [
+          { type: "heading", content: heading[1].replace(/[\t ]+#+$/, "") },
+          ...parseTextBlocks(rest.join("\n")),
+        ];
+      }
+      if (firstLine.startsWith("> ")) return { type: "quote", content: part.slice(2) };
+      return { type: "text", content: part };
+    });
+}
+
 function parseBlocks(raw) {
   if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) return parsed;
-  } catch {
-    /* plain text or markdown */
+  let parsed = raw;
+  if (typeof raw === "string") {
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return parseTextBlocks(raw);
+    }
   }
+  if (!Array.isArray(parsed)) return parseTextBlocks(String(raw));
 
-  const rawString = String(raw).trim();
-  const paragraphs = rawString.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  // The editor can store pasted Markdown inside a JSON text block.
+  return parsed.filter(Boolean).flatMap((block) =>
+    block.type === "text" && typeof block.content === "string"
+      ? parseTextBlocks(block.content)
+      : [block]
+  );
+}
 
-  if (paragraphs.length === 0 && rawString) {
-    paragraphs.push(rawString);
-  }
-
-  return paragraphs.map((p) => {
-    if (p.startsWith("### ")) {
-      return { type: "heading", level: 3, content: p.replace(/^###\s*/, "") };
-    }
-    if (p.startsWith("## ")) {
-      return { type: "heading", level: 2, content: p.replace(/^##\s*/, "") };
-    }
-    if (p.startsWith("# ")) {
-      return { type: "heading", level: 1, content: p.replace(/^#\s*/, "") };
-    }
-    if (p.startsWith("> ")) {
-      return { type: "quote", content: p.replace(/^>\s*/, "") };
-    }
-    return { type: "text", content: p };
-  });
+function renderEmphasis(text) {
+  if (typeof text !== "string") return text;
+  return text.split(/\*\*([^*\n]+)\*\*/g).map((part, index) =>
+    index % 2 ? <strong key={index}>{part}</strong> : part
+  );
 }
 
 function estimateReadingTime(content) {
@@ -67,14 +78,14 @@ function ArticleBlocks({ content }) {
         if (block.type === "heading") {
           return (
             <h2 key={idx} className="article-block-heading">
-              {block.content}
+              {renderEmphasis(block.content)}
             </h2>
           );
         }
         if (block.type === "quote") {
           return (
             <blockquote key={idx} className="article-block-quote">
-              <p>{block.content}</p>
+              <p>{renderEmphasis(block.content)}</p>
             </blockquote>
           );
         }
@@ -103,7 +114,7 @@ function ArticleBlocks({ content }) {
             key={idx}
             className={`article-block-text ${isFirst ? "article-lead-dropcap" : ""}`}
           >
-            {block.content}
+            {renderEmphasis(block.content)}
           </p>
         );
       })}

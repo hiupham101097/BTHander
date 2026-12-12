@@ -630,10 +630,14 @@ export async function onRequest({ request, env, ctx }) {
     if (method === "GET" && url.pathname === "/api/projects") {
       const limit = Math.min(Math.max(1, Number(url.searchParams.get("limit")) || 20), 50);
       const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0);
-      // Home cards do not need full descriptions, roadmap or the entire gallery.
+      // Home cards need image URLs for cover fallback, without gallery metadata.
       // Keep the default response intact for existing admin clients.
       const columns = url.searchParams.get("view") === "summary"
-        ? "id, name, description, languages, configuration, price, currency, category, COALESCE(NULLIF(cover_image, ''), json_extract(gallery, '$[0].image_url')) AS cover_image"
+        ? `id, name, description, languages, configuration, price, currency, category,
+           COALESCE(NULLIF(TRIM(cover_image), ''), json_extract(gallery, '$[0].image_url')) AS cover_image,
+           (SELECT json_group_array(json_object('image_url', value ->> 'image_url'))
+            FROM json_each(projects.gallery)
+            WHERE type = 'object' AND json_type(value, '$.image_url') = 'text') AS gallery`
         : "*";
       const rows = (await env.DB.prepare(`SELECT ${columns} FROM projects ORDER BY id DESC LIMIT ? OFFSET ?`).bind(limit, offset).all()).results;
       return json({ data: rows.map(projectFromRow) });

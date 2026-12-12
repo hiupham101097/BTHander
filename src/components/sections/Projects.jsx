@@ -7,9 +7,11 @@ import ApiListState from "../ui/ApiListState.jsx";
 import useApiList from "../../hooks/useApiList.js";
 
 function ProjectCard({ project, user, interested, pending, markInterest }) {
-  const [failedImage, setFailedImage] = useState(null);
-  const visual = project.cover_image || project.gallery?.[0]?.image_url;
-  const hasImage = Boolean(visual && visual !== failedImage);
+  const [failedImages, setFailedImages] = useState([]);
+  const images = [project.cover_image, ...(project.gallery || []).map((item) => item?.image_url)]
+    .filter((url) => typeof url === "string" && url.trim())
+    .map((url) => url.trim());
+  const visual = images.find((url) => !failedImages.includes(url));
   const projectUrl = `/projects/${project.id}`;
 
   return (
@@ -17,18 +19,18 @@ function ProjectCard({ project, user, interested, pending, markInterest }) {
       <article className="core-project-card spotlight-card">
 
         <div className="project-cover-box">
-          {hasImage ? (
+          {visual ? (
             <img
               loading="lazy"
               decoding="async"
               src={visual}
               alt={`Ảnh bìa dự án ${project.name}`}
-              onError={() => setFailedImage(visual)}
+              onError={() => setFailedImages((urls) => [...urls, visual])}
             />
           ) : (
             <div className="project-cover-empty">
-              <Layers3 size={34} />
-              <span>{visual ? "Không tải được ảnh bìa" : "Chưa có ảnh bìa"}</span>
+              <Layers3 size={34} aria-hidden="true" />
+              <span>{images.length ? "Không tải được ảnh bìa" : "Chưa có ảnh bìa"}</span>
             </div>
           )}
         </div>

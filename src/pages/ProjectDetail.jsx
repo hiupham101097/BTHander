@@ -71,6 +71,9 @@ export default function ProjectDetail() {
 
   const roadmap = project.roadmap || [];
   const blocks = stringToBlocks(project.full_description);
+  if (!blocks.length && project.detail_tag && project.description && project.detail_tag !== project.description) {
+    blocks.push({ type: "text", content: project.description });
+  }
 
   const price = new Intl.NumberFormat("vi-VN", {
     style: "currency",
